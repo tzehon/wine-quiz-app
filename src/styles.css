@@ -510,6 +510,15 @@ h3 { font-size: 1.05rem; letter-spacing: -.015em; }
 }
 .speak-btn { color: var(--accent); background: var(--tint); border: none; }
 .speak-btn.speaking { color: white; background: var(--button); }
+.wine-card-wrapper:has(.audio-error), .checkbox-option:has(.audio-error),
+.question-prompt .wine-name:has(.audio-error) { flex-wrap: wrap; }
+.audio-error {
+  flex: 0 0 100%;
+  color: var(--muted);
+  font: 500 .84rem/1.4 'DM Sans Variable', sans-serif;
+  letter-spacing: normal;
+}
+.wine-card-wrapper .audio-error, .checkbox-option .audio-error { padding: 0 12px 12px; }
 .hint-container { margin: 10px auto 0; }
 .hint-btn { gap: 6px; font-size: .89rem; color: var(--gold); }
 .hint-btn .lucide { width: 17px; }
@@ -681,7 +690,9 @@ dialog p { color: var(--muted); }
 .wine-item .known { color: var(--green); }
 .wine-origin { text-align: right; }
 .wine-detail-card h2 { font-size: clamp(1.7rem, 6vw, 2.1rem); margin: 16px 0 6px; }
-.pronunciation { display: flex; gap: 12px; align-items: center; }
+.pronunciation { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.pronunciation > span:first-child { max-width: calc(100% - 56px); overflow-wrap: anywhere; }
+.pronunciation-tip { font-size: .9rem; margin-top: 6px; text-wrap: pretty; }
 .wine-facts { padding-block: 14px; border-block: 1px solid var(--line); }
 .wine-facts > div { display: flex; justify-content: space-between; gap: 10px; }
 .wine-facts > div + div { margin-top: 8px; }

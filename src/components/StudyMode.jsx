@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { SpeakButton } from './SpeakButton';
 import { Dialog } from './Dialog';
+import { usePronunciation } from '../hooks/usePronunciation';
 
 const filters = [
   { id: 'all', label: 'All wines' },
@@ -15,11 +16,11 @@ function searchable(value) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').toLowerCase().trim();
 }
 
-function WineDetails({ deck, onClose, pronunciations, progress, onMarkStudyStatus, isReadOnly }) {
+function WineDetails({ deck, onClose, progress, onMarkStudyStatus, isReadOnly }) {
   const [index, setIndex] = useState(deck.start);
   const { wine, style } = deck.wines[index];
   const record = progress.wineProgress[wine.name];
-  const pronunciation = pronunciations?.[wine.name]?.simple;
+  const pronunciation = usePronunciation(wine.name);
   const toggleStatus = status => onMarkStudyStatus(wine.name, record?.studyStatus === status ? null : status);
   const inList = record?.studyStatus === 'needs-study';
 
@@ -32,9 +33,10 @@ function WineDetails({ deck, onClose, pronunciations, progress, onMarkStudyStatu
       <div aria-live="polite" aria-atomic="true">
         <h2 id="wine-title">{wine.name}</h2>
         <p className="pronunciation">
-          {pronunciation && <span>{pronunciation}</span>}
-          <SpeakButton key={wine.name} text={wine.name} />
+          {pronunciation?.simple && <span>{pronunciation.simple}</span>}
+          <SpeakButton key={wine.name} text={wine.name} showGuideOnError={false} />
         </p>
+        {pronunciation?.tip && <p className="pronunciation-tip">{pronunciation.tip}</p>}
         <dl className="wine-facts">
           <div><dt>Origin</dt><dd>{wine.origin}</dd></div>
           <div><dt>Style</dt><dd><span className="category-dot" style={{ background: style.color }} />{style.name}</dd></div>
@@ -66,7 +68,7 @@ function WineDetails({ deck, onClose, pronunciations, progress, onMarkStudyStatu
   );
 }
 
-export function StudyMode({ wineData, pronunciations, progress, onMarkStudyStatus, onReview, isReadOnly }) {
+export function StudyMode({ wineData, progress, onMarkStudyStatus, onReview, isReadOnly }) {
   const [selectedStyle, setSelectedStyle] = useState(null);
   const [deck, setDeck] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -170,7 +172,7 @@ export function StudyMode({ wineData, pronunciations, progress, onMarkStudyStatu
         })}
       </div>
       {deck && (
-        <WineDetails deck={deck} onClose={() => setDeck(null)} pronunciations={pronunciations}
+        <WineDetails deck={deck} onClose={() => setDeck(null)}
           progress={progress} onMarkStudyStatus={onMarkStudyStatus} isReadOnly={isReadOnly} />
       )}
     </div>

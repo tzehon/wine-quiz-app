@@ -3,14 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest'
 import { StudyMode } from '../components/StudyMode'
 import { useProgress } from '../hooks/useProgress'
+import { PronunciationContext } from '../hooks/usePronunciation'
 import wineData from '../../public/data/wines.json'
 import { pronunciations } from '../../public/data/pronunciations.json'
 
 function Study({ onReview, isReadOnly }) {
   const { progress, markWineStudyStatus } = useProgress()
-  return <StudyMode wineData={wineData} pronunciations={pronunciations}
-    progress={progress} onMarkStudyStatus={markWineStudyStatus} isReadOnly={isReadOnly}
-    onReview={onReview} />
+  return (
+    <PronunciationContext value={pronunciations}>
+      <StudyMode wineData={wineData} progress={progress} onMarkStudyStatus={markWineStudyStatus}
+        isReadOnly={isReadOnly} onReview={onReview} />
+    </PronunciationContext>
+  )
 }
 
 // jsdom does not implement native dialog methods.
@@ -62,11 +66,14 @@ describe('Study mode', () => {
     await user.click(button(/Sparkling Wine/))
     await user.click(button(/Cava/))
     const card = within(screen.getByRole('dialog', { name: 'Cava' }))
-    expect(screen.getByText('KAH-vah')).toBeInTheDocument()
+    expect(card.getByText('KAH-bah')).toBeInTheDocument()
+    expect(card.getByText(/a very soft b/i)).toBeInTheDocument()
     expect(card.getByRole('button', { name: 'Previous' })).toBeDisabled()
     await user.click(card.getByRole('button', { name: 'Need to study' }))
     await user.click(card.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('dialog', { name: 'Champagne' })).toBeInTheDocument()
+    expect(card.getByText('shah(n)-PAHNY')).toBeInTheDocument()
+    expect(card.queryByText('KAH-bah')).not.toBeInTheDocument()
     await user.click(card.getByRole('button', { name: 'Need to study' }))
     await user.click(card.getByRole('button', { name: 'Close' }))
     await user.click(button(/Study list 2/))

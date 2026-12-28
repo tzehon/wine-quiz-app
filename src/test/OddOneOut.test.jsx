@@ -18,6 +18,7 @@ const question = {
 
 describe('OddOneOut', () => {
   beforeEach(() => {
+    vi.stubGlobal('SpeechSynthesisUtterance', class {})
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
       value: {
@@ -29,6 +30,7 @@ describe('OddOneOut', () => {
   })
 
   afterEach(() => {
+    vi.unstubAllGlobals()
     delete window.speechSynthesis
   })
 

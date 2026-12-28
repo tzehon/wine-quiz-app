@@ -8,6 +8,7 @@ import { StudyMode } from './StudyMode';
 import { ProgressDashboard } from './ProgressDashboard';
 import { Settings } from './Settings';
 import { useWineData } from '../hooks/useWineData';
+import { PronunciationContext } from '../hooks/usePronunciation';
 import { useProgress } from '../hooks/useProgress';
 import { DAILY_COUNT } from '../quiz/daily';
 import { formatLocalDateKey } from '../utils/progressMetrics';
@@ -252,7 +253,6 @@ export function App() {
         return (
           <StudyMode
             wineData={wineData}
-            pronunciations={pronunciations}
             progress={progress}
             onMarkStudyStatus={markWineStudyStatus}
             isReadOnly={isReadOnly}
@@ -335,7 +335,9 @@ export function App() {
       )}
 
       <main ref={contentRef} tabIndex={-1} className={quizState === 'playing' ? 'playing' : 'main-content'}>
-        {renderContent()}
+        <PronunciationContext value={pronunciations}>
+          {renderContent()}
+        </PronunciationContext>
       </main>
     </div>
   );

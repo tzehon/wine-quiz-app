@@ -27,7 +27,7 @@ describe('Wine library', () => {
     expect(result.current.getAllStyles()).toEqual(wineData.styles)
     expect(result.current.getStyle('rose').name).toBe('Rosé Wine')
     expect(result.current.getWinesByStyle('rose')).toHaveLength(1)
-    expect(result.current.getPronunciation('Cava')).toBe('KAH-vah')
+    expect(result.current.getPronunciation('Cava')).toBe('KAH-bah')
     expect(result.current.getAllOrigins()).toContain('Croatia')
     expect(JSON.parse(localStorage.getItem('wineDataCache'))).toEqual(wineData)
   })
@@ -42,7 +42,7 @@ describe('Wine library', () => {
     expect(result.current.getPronunciation('Cava')).toBeNull()
     mockData()
     await act(() => result.current.refresh())
-    expect(result.current.getPronunciation('Cava')).toBe('KAH-vah')
+    expect(result.current.getPronunciation('Cava')).toBe('KAH-bah')
     expect(result.current.error).toBeNull()
   })
 

@@ -1,61 +1,326 @@
 {
   "version": "1.0",
   "pronunciations": {
-    "Albariño": { "simple": "al-bah-REE-nyoh" },
-    "Grüner Veltliner": { "simple": "GROO-ner VELT-lee-ner" },
-    "Gewürztraminer": { "simple": "guh-VURTS-trah-mee-ner" },
-    "Torrontés": { "simple": "tor-ron-TESS" },
-    "Carménère": { "simple": "car-meh-NAIR" },
-    "Sangiovese": { "simple": "san-joh-VAY-zeh" },
-    "Montepulciano": { "simple": "mon-teh-pull-CHAH-noh" },
-    "Viognier": { "simple": "vee-own-YAY" },
-    "Sémillon": { "simple": "seh-mee-YOHN" },
-    "Chenin Blanc": { "simple": "sheh-NAN BLAHNK" },
-    "Muscadet": { "simple": "moos-kah-DAY" },
-    "Pinot Gris": { "simple": "PEE-noh GREE" },
-    "Pinot Noir": { "simple": "PEE-noh NWAHR" },
-    "Sauvignon Blanc": { "simple": "SOH-veen-yohn BLAHNK" },
-    "Chardonnay": { "simple": "shar-doh-NAY" },
-    "Cabernet Franc": { "simple": "cab-er-NAY FRAHNK" },
-    "Grenache": { "simple": "greh-NAHSH" },
-    "Mencía": { "simple": "men-THEE-ah" },
-    "Negroamaro": { "simple": "NEH-groh-ah-MAH-roh" },
-    "Valpolicella": { "simple": "val-poh-lee-CHEL-lah" },
-    "Prosecco": { "simple": "proh-SEK-oh" },
-    "Lambrusco": { "simple": "lahm-BROO-skoh" },
-    "Cava": { "simple": "KAH-vah" },
-    "Champagne": { "simple": "sham-PAIN" },
-    "Riesling": { "simple": "REEZ-ling" },
-    "Muscat Blanc": { "simple": "moos-KAH BLAHNK" },
-    "Gamay": { "simple": "gah-MAY" },
-    "Barbera": { "simple": "bar-BEH-rah" },
-    "Carignan": { "simple": "cah-reen-YAHN" },
-    "Merlot": { "simple": "mare-LOH" },
-    "Zinfandel": { "simple": "ZIN-fan-del" },
-    "Soave": { "simple": "SWAH-veh" },
-    "Vermentino": { "simple": "ver-men-TEE-noh" },
-    "Marsanne Blend": { "simple": "mar-SAHN Blend" },
-    "Rosé": { "simple": "roh-ZAY" },
-    "Rhône/GSM Blend": { "simple": "ROHN / GSM Blend" },
-    "Valpolicella Blend": { "simple": "val-poh-lee-CHEL-lah Blend" },
-    "Aglianico": { "simple": "ah-LYAH-nee-koh" },
-    "Bordeaux Blend": { "simple": "bor-DOH Blend" },
-    "Cabernet Sauvignon": { "simple": "cab-er-NAY soh-veen-YOHN" },
-    "Malbec": { "simple": "mahl-BEK" },
-    "Mourvèdre": { "simple": "moor-VED-ruh" },
-    "Nebbiolo": { "simple": "neb-bee-OH-loh" },
-    "Nero d'Avola": { "simple": "NEH-roh DAH-voh-lah" },
-    "Petit Verdot": { "simple": "peh-TEE vair-DOH" },
-    "Petite Sirah": { "simple": "peh-TEET see-RAH" },
-    "Pinotage": { "simple": "pee-noh-TAHZH" },
-    "Syrah": { "simple": "see-RAH" },
-    "Tempranillo": { "simple": "tem-prah-NEE-yoh" },
-    "Touriga Nacional": { "simple": "too-REE-gah nah-see-oh-NAHL" },
-    "Madeira": { "simple": "mah-DAIR-uh" },
-    "Marsala": { "simple": "mar-SAH-lah" },
-    "Port": { "simple": "PORT" },
-    "Sauternes": { "simple": "soh-TAIRN" },
-    "Sherry": { "simple": "SHEH-ree" },
-    "Vin Santo": { "simple": "veen SAHN-toh" }
+    "Cava": {
+      "simple": "KAH-bah",
+      "lang": "es-ES",
+      "audio": "cava.mp3",
+      "tip": "In Spanish, the v sounds like a very soft b. You may also hear KAH-vah in English."
+    },
+    "Champagne": {
+      "simple": "shah(n)-PAHNY",
+      "lang": "fr-FR",
+      "audio": "champagne.mp3",
+      "tip": "Nasalize the first vowel and finish with the ny sound in canyon. In English, sham-PAIN is also standard."
+    },
+    "Lambrusco": {
+      "simple": "lahm-BROO-skoh",
+      "lang": "it-IT",
+      "audio": "lambrusco.mp3"
+    },
+    "Prosecco": {
+      "simple": "proh-ZEHK-koh",
+      "lang": "it-IT",
+      "audio": "prosecco.mp3",
+      "tip": "Italian often uses a z sound here. The s sound is common in English."
+    },
+    "Albariño": {
+      "simple": "ahl-bah-REE-nyoh",
+      "lang": "es-ES",
+      "audio": "albarino.mp3",
+      "tip": "The ñ sounds like the ny in canyon."
+    },
+    "Grüner Veltliner": {
+      "simple": "GRÜ-nuh velt-LEE-nuh",
+      "lang": "de-AT",
+      "audio": "gruner-veltliner.mp3",
+      "tip": "For ü, say “ee” with rounded lips. Both “velt” and “felt” are used."
+    },
+    "Muscadet": {
+      "simple": "müs-kah-DEH",
+      "lang": "fr-FR",
+      "audio": "muscadet.mp3",
+      "tip": "For ü, say “ee” with rounded lips. The final t is silent."
+    },
+    "Pinot Gris": {
+      "simple": "pee-NOH GREE",
+      "lang": "fr-FR",
+      "audio": "pinot-gris.mp3",
+      "tip": "The t in Pinot and the s in Gris are silent."
+    },
+    "Sauvignon Blanc": {
+      "simple": "soh-vee-NYOH(n) BLAH(n)",
+      "lang": "fr-FR",
+      "audio": "sauvignon-blanc.mp3",
+      "tip": "The (n) marks a nasal vowel. The c in Blanc is silent."
+    },
+    "Soave": {
+      "simple": "soh-AH-veh",
+      "lang": "it-IT",
+      "audio": "soave.mp3",
+      "tip": "Say three syllables, with the o and a separate."
+    },
+    "Vermentino": {
+      "simple": "vehr-men-TEE-noh",
+      "lang": "it-IT",
+      "audio": "vermentino.mp3"
+    },
+    "Chardonnay": {
+      "simple": "shar-doh-NEH",
+      "lang": "fr-FR",
+      "audio": "chardonnay.mp3",
+      "tip": "In English, shar-doh-NAY is also standard."
+    },
+    "Marsanne Blend": {
+      "simple": "mar-SAHN blend",
+      "lang": "en-US",
+      "audio": "marsanne-blend.mp3",
+      "tip": "Say the n at the end of Marsanne.",
+      "spoken": "Mar sahn blend"
+    },
+    "Sémillon": {
+      "simple": "say-mee-YOH(n)",
+      "lang": "fr-FR",
+      "audio": "semillon.mp3",
+      "tip": "The double l sounds like y. The (n) marks a nasal vowel."
+    },
+    "Viognier": {
+      "simple": "vyoh-NYAY",
+      "lang": "fr-FR",
+      "audio": "viognier.mp3",
+      "tip": "The gn sounds like the ny in canyon. The final r is silent."
+    },
+    "Chenin Blanc": {
+      "simple": "shuh-NEH(n) BLAH(n)",
+      "lang": "fr-FR",
+      "audio": "chenin-blanc.mp3",
+      "tip": "The (n) marks a nasal vowel. The c in Blanc is silent."
+    },
+    "Gewürztraminer": {
+      "simple": "guh-VÜRTS-trah-MEE-nuh",
+      "lang": "de-DE",
+      "audio": "gewurztraminer.mp3",
+      "tip": "Round your lips for a short ü. The w sounds like v and the z like ts."
+    },
+    "Muscat Blanc": {
+      "simple": "müs-KAH BLAH(n)",
+      "lang": "fr-FR",
+      "audio": "muscat-blanc.mp3",
+      "tip": "Round your lips for ü. The (n) marks a nasal vowel. The final t and c are silent."
+    },
+    "Riesling": {
+      "simple": "REES-ling",
+      "lang": "de-DE",
+      "audio": "riesling.mp3",
+      "tip": "German uses an s sound. REEZ-ling is also common in English."
+    },
+    "Torrontés": {
+      "simple": "toh-rron-TESS",
+      "lang": "es-AR",
+      "audio": "torrontes.mp3",
+      "tip": "Roll the double r and stress the final syllable."
+    },
+    "Rosé": {
+      "simple": "roh-ZAY",
+      "lang": "fr-FR",
+      "audio": "rose.mp3"
+    },
+    "Gamay": {
+      "simple": "gah-MEH",
+      "lang": "fr-FR",
+      "audio": "gamay.mp3",
+      "tip": "You may also hear gah-MAY in English."
+    },
+    "Pinot Noir": {
+      "simple": "pee-NOH NWAHR",
+      "lang": "fr-FR",
+      "audio": "pinot-noir.mp3",
+      "tip": "The t in Pinot is silent. Noir is one syllable."
+    },
+    "Barbera": {
+      "simple": "bar-BEH-rah",
+      "lang": "it-IT",
+      "audio": "barbera.mp3"
+    },
+    "Cabernet Franc": {
+      "simple": "kah-behr-NEH FRAH(n)",
+      "lang": "fr-FR",
+      "audio": "cabernet-franc.mp3",
+      "tip": "The (n) marks a nasal vowel. The final t and c are silent."
+    },
+    "Carignan": {
+      "simple": "kah-ree-NYAH(n)",
+      "lang": "fr-FR",
+      "audio": "carignan.mp3",
+      "tip": "The gn sounds like the ny in canyon. The (n) marks a nasal vowel."
+    },
+    "Carménère": {
+      "simple": "kar-may-NEHR",
+      "lang": "fr-FR",
+      "audio": "carmenere.mp3",
+      "tip": "The é and è have different vowel sounds. The final e is silent."
+    },
+    "Grenache": {
+      "simple": "gruh-NAHSH",
+      "lang": "fr-FR",
+      "audio": "grenache.mp3"
+    },
+    "Mencía": {
+      "simple": "men-THEE-ah",
+      "lang": "es-ES",
+      "audio": "mencia.mp3",
+      "tip": "In much of Spain, c sounds like the th in thin. Men-SEE-ah is also used."
+    },
+    "Merlot": {
+      "simple": "mehr-LOH",
+      "lang": "fr-FR",
+      "audio": "merlot.mp3",
+      "tip": "The final t is silent."
+    },
+    "Montepulciano": {
+      "simple": "mohn-teh-pool-CHAH-noh",
+      "lang": "it-IT",
+      "audio": "montepulciano.mp3",
+      "tip": "The cia in this name is a single syllable."
+    },
+    "Negroamaro": {
+      "simple": "neh-groh-ah-MAH-roh",
+      "lang": "it-IT",
+      "audio": "negroamaro.mp3"
+    },
+    "Rhône/GSM Blend": {
+      "simple": "ROHN, jee-ess-EM blend",
+      "lang": "en-US",
+      "audio": "rhone-gsm-blend.mp3",
+      "tip": "Say the letters G, S and M separately.",
+      "spoken": "Rhone, G S M blend"
+    },
+    "Sangiovese": {
+      "simple": "sahn-joh-VEH-zeh",
+      "lang": "it-IT",
+      "audio": "sangiovese.mp3",
+      "tip": "The gio sounds like jo. The final e is pronounced."
+    },
+    "Valpolicella Blend": {
+      "simple": "vahl-poh-lee-CHEL-lah blend",
+      "lang": "en-US",
+      "audio": "valpolicella-blend.mp3",
+      "spoken": "Vahl-poh-lee-Chella blend"
+    },
+    "Zinfandel": {
+      "simple": "ZIN-fuhn-del",
+      "lang": "en-US",
+      "audio": "zinfandel.mp3"
+    },
+    "Aglianico": {
+      "simple": "ah-LYAH-nee-koh",
+      "lang": "it-IT",
+      "audio": "aglianico.mp3",
+      "tip": "The gli is one soft sound, close to the lli in million."
+    },
+    "Bordeaux Blend": {
+      "simple": "bor-DOH blend",
+      "lang": "en-US",
+      "audio": "bordeaux-blend.mp3",
+      "tip": "The x at the end of Bordeaux is silent."
+    },
+    "Cabernet Sauvignon": {
+      "simple": "kah-behr-NEH soh-vee-NYOH(n)",
+      "lang": "fr-FR",
+      "audio": "cabernet-sauvignon.mp3",
+      "tip": "The t is silent. The gn sounds like ny, and the (n) marks a nasal vowel."
+    },
+    "Malbec": {
+      "simple": "mahl-BEK",
+      "lang": "fr-FR",
+      "audio": "malbec.mp3",
+      "tip": "The final c is pronounced."
+    },
+    "Mourvèdre": {
+      "simple": "moor-VEDR",
+      "lang": "fr-FR",
+      "audio": "mourvedre.mp3",
+      "tip": "Finish with the d and r together."
+    },
+    "Nebbiolo": {
+      "simple": "nehb-BYOH-loh",
+      "lang": "it-IT",
+      "audio": "nebbiolo.mp3",
+      "tip": "Hold the double b briefly. The bio is one syllable."
+    },
+    "Nero d'Avola": {
+      "simple": "NEH-roh DAH-voh-lah",
+      "lang": "it-IT",
+      "audio": "nero-davola.mp3",
+      "tip": "Stress the first syllable of Avola."
+    },
+    "Petit Verdot": {
+      "simple": "puh-TEE vehr-DOH",
+      "lang": "fr-FR",
+      "audio": "petit-verdot.mp3",
+      "tip": "The final t in both words is silent."
+    },
+    "Petite Sirah": {
+      "simple": "puh-TEET see-RAH",
+      "lang": "fr-FR",
+      "audio": "petite-sirah.mp3",
+      "tip": "The last t in Petite is pronounced."
+    },
+    "Pinotage": {
+      "simple": "pee-noh-TAHZH",
+      "lang": "en-ZA",
+      "audio": "pinotage.mp3",
+      "tip": "The zh sounds like the s in measure.",
+      "spoken": "Pee-noh-tahzh"
+    },
+    "Syrah": {
+      "simple": "see-RAH",
+      "lang": "fr-FR",
+      "audio": "syrah.mp3"
+    },
+    "Tempranillo": {
+      "simple": "tem-prah-NEE-yoh",
+      "lang": "es-ES",
+      "audio": "tempranillo.mp3",
+      "tip": "The double l sounds like y in many Spanish accents."
+    },
+    "Touriga Nacional": {
+      "simple": "toh-REE-guh nuh-syoo-NAHL",
+      "lang": "pt-PT",
+      "audio": "touriga-nacional.mp3",
+      "tip": "In European Portuguese, the middle of Nacional flows together."
+    },
+    "Madeira": {
+      "simple": "muh-DAY-ruh",
+      "lang": "pt-PT",
+      "audio": "madeira.mp3",
+      "tip": "English speakers also say muh-DEER-uh or muh-DAIR-uh."
+    },
+    "Marsala": {
+      "simple": "mar-SAH-lah",
+      "lang": "it-IT",
+      "audio": "marsala.mp3"
+    },
+    "Port": {
+      "simple": "PORT",
+      "lang": "en-US",
+      "audio": "port.mp3"
+    },
+    "Sauternes": {
+      "simple": "soh-TEHRN",
+      "lang": "fr-FR",
+      "audio": "sauternes.mp3",
+      "tip": "The final s is silent."
+    },
+    "Sherry": {
+      "simple": "SHEH-ree",
+      "lang": "en-US",
+      "audio": "sherry.mp3"
+    },
+    "Vin Santo": {
+      "simple": "veen SAHN-toh",
+      "lang": "it-IT",
+      "audio": "vin-santo.mp3"
+    }
   }
 }

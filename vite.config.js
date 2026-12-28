@@ -29,6 +29,7 @@ export default defineConfig({
         'src/components/Dialog.jsx',
         'src/components/SpeakButton.jsx',
         'src/hooks/useProgress.js',
+        'src/hooks/usePronunciation.js',
         'src/hooks/useCurrentTime.js',
         'src/hooks/useWineData.js',
         'src/hooks/useSpacedRepetition.js',

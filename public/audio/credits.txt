@@ -1,0 +1,43 @@
+Wine Quiz pronunciation audio
+
+These short examples are synthetic. We supplied phonetic inputs, selected
+individual takes, adjusted timing and levels, and encoded the results as MP3.
+Accents vary. Each clip illustrates one way to say the name.
+
+Speech models
+
+Kokoro-82M v1.0 by hexgrad, with the Kokoro ONNX voice pack
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+
+Piper voices distributed by sherpa-onnx
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+
+Voice and dataset credits from the Piper model cards
+
+French (fr_FR-siwis-medium)
+SIWIS French Speech Synthesis Database, University of Edinburgh
+https://datashare.is.ed.ac.uk/handle/10283/2353
+Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Spanish (es_ES-sharvard-medium)
+Sharvard Spanish speech corpus, University of Edinburgh
+https://datashare.ed.ac.uk/handle/10283/574
+https://doi.org/10.3109/14992027.2014.907507
+Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+
+German (de_DE-thorsten-medium)
+Thorsten Müller, Thorsten Voice
+https://github.com/thorstenMueller/Thorsten-Voice
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+
+Italian (it_IT-paola-medium)
+Paola Persico, Voice Dataset Italian
+https://huggingface.co/datasets/paolapersico1/Voice-Dataset-Italian
+
+European Portuguese (pt_PT-tugao-medium)
+Tugão, Piper voice datasets
+https://github.com/OHF-Voice/voice-datasets
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
