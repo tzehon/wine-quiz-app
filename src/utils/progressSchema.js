@@ -64,6 +64,7 @@ export function createDefaultProgress() {
     },
     settings: createDefaultSettings(),
     stats: {
+      lastDaily: null,
       totalQuizzes: 0,
       totalQuestions: 0,
       trackedAccuracy: {
@@ -199,6 +200,12 @@ export function normalizeSavedProgress(savedProgress) {
   const savedStreak = isRecord(savedProgress.streakData) ? savedProgress.streakData : {};
   const lastQuizDate = normalizeDateKey(savedStreak.lastQuizDate);
   const savedStats = isRecord(savedProgress.stats) ? savedProgress.stats : {};
+  const daily = savedStats.lastDaily;
+  const lastDaily = normalizeDateKey(daily?.date) &&
+    Number.isInteger(daily.total) && daily.total > 0 &&
+    Number.isInteger(daily.score) && daily.score >= 0 && daily.score <= daily.total
+    ? { date: daily.date, total: daily.total, score: daily.score }
+    : null;
 
   return {
     ...defaults,
@@ -218,6 +225,7 @@ export function normalizeSavedProgress(savedProgress) {
     stats: {
       ...defaults.stats,
       ...savedStats,
+      lastDaily,
       totalQuizzes: normalizeCounter(savedStats.totalQuizzes),
       totalQuestions: normalizeCounter(savedStats.totalQuestions),
       trackedAccuracy: normalizeTrackedAccuracy(savedStats.trackedAccuracy),
@@ -235,6 +243,10 @@ export function parseProgressImport(jsonData) {
     if (!isRecord(imported) || isFutureProgressSchema(imported)) {
       return null;
     }
+    // Full exports and legacy partial backups both include at least one of
+    // these records. Unrelated JSON (e.g. the wine catalog) must not reset data.
+    const keys = ['wineProgress', 'categoryProgress', 'streakData', 'settings', 'stats'];
+    if (!keys.some(key => isRecord(imported[key]))) return null;
     return normalizeSavedProgress(imported);
   } catch {
     return null;

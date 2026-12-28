@@ -6,6 +6,7 @@ import {
   normalizeSavedProgress,
   parseProgressImport
 } from '../utils/progressSchema';
+import { formatLocalDateKey } from '../utils/progressMetrics';
 import { updateWineSchedule } from '../utils/spacedRepetition';
 
 const PROGRESS_KEY = 'wineQuizProgress';
@@ -16,11 +17,7 @@ function safeDate(value, fallback = new Date()) {
 }
 
 export function getLocalDateKey(value = new Date()) {
-  const date = safeDate(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return formatLocalDateKey(safeDate(value));
 }
 
 function dateKeyDifference(laterKey, earlierKey) {
@@ -47,10 +44,19 @@ function normalizeAnswerResults(results, identityKey) {
   return [...byIdentity.values()];
 }
 
+function readStoredProgress() {
+  try {
+    return localStorage.getItem(PROGRESS_KEY);
+  } catch {
+    // Distinguish a blocked read from an empty profile (null).
+    return undefined;
+  }
+}
+
 function loadSavedProgress() {
-  const saved = localStorage.getItem(PROGRESS_KEY);
+  const saved = readStoredProgress();
   if (!saved) {
-    return { progress: createDefaultProgress(), preserveStoredProgress: false };
+    return { progress: createDefaultProgress(), preserveStoredProgress: false, storageBlocked: saved === undefined };
   }
 
   try {
@@ -64,8 +70,7 @@ function loadSavedProgress() {
   }
 }
 
-function storageContainsFutureProgress() {
-  const stored = localStorage.getItem(PROGRESS_KEY);
+function storageContainsFutureProgress(stored = readStoredProgress()) {
   if (!stored) return false;
 
   try {
@@ -83,21 +88,33 @@ export function useProgress() {
   const [loadedProgress] = useState(loadSavedProgress);
   const [progress, setProgress] = useState(loadedProgress.progress);
   const [isReadOnly, setIsReadOnly] = useState(loadedProgress.preserveStoredProgress);
+  const [saveFailed, setSaveFailed] = useState(Boolean(loadedProgress.storageBlocked));
 
   useEffect(() => {
-    if (isReadOnly) return;
+    // Never overwrite an existing profile if we couldn't read it on startup.
+    if (isReadOnly || loadedProgress.storageBlocked) return;
 
     const persistProgress = () => {
-      if (storageContainsFutureProgress()) {
+      const stored = readStoredProgress();
+      if (stored === undefined) {
+        setSaveFailed(true);
+        return;
+      }
+      if (storageContainsFutureProgress(stored)) {
         setIsReadOnly(true);
         return;
       }
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+        setSaveFailed(false);
+      } catch {
+        setSaveFailed(true);
+      }
     };
 
     const timeoutId = window.setTimeout(persistProgress, 0);
     return () => window.clearTimeout(timeoutId);
-  }, [isReadOnly, progress]);
+  }, [isReadOnly, loadedProgress.storageBlocked, progress]);
 
   useEffect(() => {
     const handleStorage = (event) => {
@@ -188,6 +205,9 @@ export function useProgress() {
   const completeQuiz = useCallback(({
     sessionId,
     completedAt,
+    dailyDate,
+    score,
+    total,
     kind = 'practice'
   } = {}) => {
     if (isReadOnly || storageContainsFutureProgress()) {
@@ -231,6 +251,10 @@ export function useProgress() {
           ...previous.stats,
           totalQuizzes: previous.stats.totalQuizzes + 1,
           lastSessionKind: kind,
+          // Keep the first completed score, even if the player repeats the quiz.
+          lastDaily: kind === 'daily' && dailyDate && previous.stats.lastDaily?.date !== dailyDate
+            ? { date: dailyDate, score, total }
+            : previous.stats.lastDaily,
           completedSessionIds: sessionId
             ? [...completedSessionIds, sessionId].slice(-100)
             : completedSessionIds
@@ -267,15 +291,23 @@ export function useProgress() {
     }));
   }, [isReadOnly]);
 
-  const resetProgress = useCallback(() => {
-    localStorage.removeItem(PROGRESS_KEY);
-    setProgress(createDefaultProgress());
+  const replaceProgress = useCallback((next) => {
+    // Replace in a single write. Removing first would destroy the previous
+    // backup if the new one exceeds the browser's storage quota.
+    if (!loadedProgress.storageBlocked) {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+      setSaveFailed(false);
+    }
+    setProgress(next);
     setIsReadOnly(false);
-  }, []);
+    return true;
+  }, [loadedProgress.storageBlocked]);
+
+  const resetProgress = useCallback(() => replaceProgress(createDefaultProgress()), [replaceProgress]);
 
   const exportProgress = useCallback(() => {
     const preservedProgress = isReadOnly
-      ? localStorage.getItem(PROGRESS_KEY)
+      ? readStoredProgress()
       : null;
     const dataStr = preservedProgress || JSON.stringify(progress, null, 2);
     const blob = new Blob([dataStr], { type: 'application/json' });
@@ -289,12 +321,8 @@ export function useProgress() {
 
   const importProgress = useCallback((jsonData) => {
     const imported = parseProgressImport(jsonData);
-    if (!imported) return false;
-    localStorage.removeItem(PROGRESS_KEY);
-    setProgress(imported);
-    setIsReadOnly(false);
-    return true;
-  }, []);
+    return imported ? replaceProgress(imported) : false;
+  }, [replaceProgress]);
 
   const markWineStudyStatus = useCallback((wineName, status) => {
     if (isReadOnly || storageContainsFutureProgress()) {
@@ -329,6 +357,7 @@ export function useProgress() {
   return {
     progress,
     isReadOnly,
+    saveFailed,
     recordQuizAnswer,
     completeQuiz,
     updateSettings,

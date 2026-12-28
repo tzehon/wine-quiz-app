@@ -68,7 +68,7 @@ describe('App quiz navigation', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /start quiz/i }))
+    await user.click(screen.getByRole('button', { name: /custom quiz/i }))
 
     expect(screen.getByRole('heading', { name: 'Configure Your Quiz' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start Quiz' })).toBeEnabled()
@@ -78,34 +78,34 @@ describe('App quiz navigation', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /^🎯\s*Quiz$/ }))
+    await user.click(screen.getByRole('button', { name: 'Quiz' }))
 
     expect(screen.getByRole('heading', { name: 'Configure Your Quiz' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Wine Quiz' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^🎯\s*Quiz$/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('heading', { name: 'The Daily Pour' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Quiz' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('returns to Home and resets the quiz route', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /^🎯\s*Quiz$/ }))
-    await user.click(screen.getByRole('button', { name: /^🏠\s*Home$/ }))
+    await user.click(screen.getByRole('button', { name: 'Quiz' }))
+    await user.click(screen.getByRole('button', { name: 'Home' }))
 
-    expect(screen.getByRole('heading', { name: 'Wine Quiz' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^🏠\s*Home$/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { name: 'The Daily Pour' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('opens the truthful progress dashboard from navigation', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /^📊\s*Progress$/ }))
+    await user.click(screen.getByRole('button', { name: 'Progress' }))
 
     expect(screen.getByRole('heading', { name: 'Your Progress' })).toBeInTheDocument()
     expect(screen.getByText('Tracked Accuracy')).toBeInTheDocument()
     expect(screen.getByText('Style Reviews Due')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^📊\s*Progress$/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('runs the exact due wine through review and records one atomic learning event', async () => {

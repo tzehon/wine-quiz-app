@@ -25,6 +25,7 @@ describe('Home', () => {
     const onStartReview = vi.fn()
     const onNavigate = vi.fn()
     const progress = {
+      settings: { enabledModes: ['category-match'], questionsPerSession: 10 },
       wineProgress: {
         Riesling: {
           timesCorrect: 1,
@@ -52,12 +53,12 @@ describe('Home', () => {
       />,
     )
 
-    expect(screen.getByRole('heading', { name: 'Wine Quiz' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'The Daily Pour' })).toBeInTheDocument()
     expect(screen.getByText('80%')).toBeInTheDocument()
     expect(screen.getByText('1/1')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /review 1 wine style/i })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /start quiz/i }))
+    await user.click(screen.getByRole('button', { name: /custom quiz/i }))
     await user.click(screen.getByRole('button', { name: /study mode/i }))
     await user.click(screen.getByRole('button', { name: /view progress/i }))
     await user.click(screen.getByRole('button', { name: /review 1 wine style/i }))
@@ -70,6 +71,7 @@ describe('Home', () => {
 
   it('disables learning actions for a protected future progress save', () => {
     const progress = {
+      settings: { enabledModes: ['category-match'], questionsPerSession: 10 },
       wineProgress: {},
       categoryProgress: {},
       streakData: { currentStreak: 0, longestStreak: 0, lastQuizDate: null, activityDates: [] },
@@ -88,7 +90,7 @@ describe('Home', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: /start quiz/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /custom quiz/i })).toBeDisabled()
     expect(screen.getByRole('button', { name: /study mode/i })).toBeDisabled()
     expect(screen.getByRole('button', { name: /view progress/i })).toBeEnabled()
   })

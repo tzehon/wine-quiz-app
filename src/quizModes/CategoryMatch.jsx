@@ -1,85 +1,33 @@
-import { useState } from 'react';
 import { SpeakButton } from '../components/SpeakButton';
+import { Hint } from './Hint';
+import { StyleOptions } from './StyleOptions';
 
-export function CategoryMatch({ question, onAnswer, showFeedback, darkMode }) {
-  const [showHint, setShowHint] = useState(false);
-  const [hoveredOption, setHoveredOption] = useState(null);
+export function CategoryMatch({ question, onAnswer, showFeedback, lastAnswer }) {
+  const { wine, options } = question;
 
   const handleSelect = (option) => {
-    if (showFeedback) return;
-
+    const style = options.find(candidate => candidate.isCorrect);
     onAnswer(option.id, option.isCorrect, {
-      wineName: question.wine.name,
-      categoryId: question.wine.styleId,
+      wineName: wine.name,
+      categoryId: wine.styleId,
       selectedCategory: option.id,
-      explanation: option.isCorrect
-        ? `${question.wine.name} is indeed a ${option.name}.`
-        : `${question.wine.name} is actually a ${question.options.find(o => o.isCorrect)?.name}.`
+      explanation: `${wine.name} belongs to the ${style.name} category.`,
+      note: style.description
     });
   };
 
   return (
-    <div className={`quiz-mode category-match ${darkMode ? 'dark' : ''}`}>
+    <div className="quiz-mode category-match">
       <div className="question-prompt">
-        <h3>What style is this wine?</h3>
+        <h2>What style is this wine?</h2>
         <div className="wine-name">
-          {question.wine.name}
-          <SpeakButton text={question.wine.name} className="speak-inline" />
+          {wine.name}
+          <SpeakButton text={wine.name} />
         </div>
-        {question.wine.origin && (
-          <div className="wine-origin">{question.wine.origin}</div>
-        )}
       </div>
-
-      {!showFeedback && question.hint && (
-        <div className="hint-container">
-          {showHint ? (
-            <div className="hint-text">{question.hint}</div>
-          ) : (
-            <button className="hint-btn" onClick={() => setShowHint(true)}>
-              Show Hint
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="options-grid">
-        {question.options.map((option) => (
-          <div key={option.id} className="option-wrapper">
-            <button
-              className={`option-btn ${
-                showFeedback
-                  ? option.isCorrect
-                    ? 'correct'
-                    : 'incorrect'
-                  : ''
-              }`}
-              onClick={() => handleSelect(option)}
-              disabled={showFeedback}
-              style={{
-                '--option-color': option.color
-              }}
-            >
-              <span className="option-color-dot" style={{ backgroundColor: option.color }} />
-              <span className="option-text">{option.name}</span>
-              {option.description && !showFeedback && (
-                <span
-                  className="info-icon"
-                  onMouseEnter={() => setHoveredOption(option.id)}
-                  onMouseLeave={() => setHoveredOption(null)}
-                >
-                  ⓘ
-                </span>
-              )}
-            </button>
-            {hoveredOption === option.id && option.description && (
-              <div className="option-tooltip">
-                {option.description}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      {!showFeedback && <Hint>{question.hint}</Hint>}
+      <StyleOptions options={options} onSelect={handleSelect}
+        selected={lastAnswer?.answer} showFeedback={showFeedback} />
     </div>
   );
 }

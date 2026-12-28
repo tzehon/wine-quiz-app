@@ -9,6 +9,9 @@ const difficultyOptions = [
 
 export function Settings({
   settings,
+  lastUpdated,
+  onRefresh,
+  refreshing,
   isReadOnly = false,
   onUpdateSettings,
   onResetProgress,
@@ -18,7 +21,7 @@ export function Settings({
   darkMode
 }) {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [importError, setImportError] = useState(null);
+  const [dataError, setDataError] = useState(null);
   const [importSuccess, setImportSuccess] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -42,7 +45,13 @@ export function Settings({
   };
 
   const handleReset = () => {
-    onResetProgress();
+    setDataError(null);
+    setImportSuccess(false);
+    try {
+      onResetProgress();
+    } catch {
+      setDataError('Couldn’t reset progress. Your saved progress is unchanged.');
+    }
     setShowResetConfirm(false);
   };
 
@@ -54,19 +63,22 @@ export function Settings({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setDataError(null);
+    setImportSuccess(false);
     const reader = new FileReader();
+    reader.onerror = () => setDataError('Failed to read progress file');
     reader.onload = (event) => {
       try {
         const result = onImportProgress(event.target.result);
         if (result) {
           setImportSuccess(true);
-          setImportError(null);
+          setDataError(null);
           setTimeout(() => setImportSuccess(false), 3000);
         } else {
-          setImportError('Invalid progress file format');
+          setDataError('Invalid progress file format');
         }
       } catch {
-        setImportError('Failed to read progress file');
+        setDataError('Couldn’t save this backup. Your current progress is unchanged.');
       }
     };
     reader.readAsText(file);
@@ -77,10 +89,10 @@ export function Settings({
 
   return (
     <div className={`settings ${darkMode ? 'dark' : ''}`}>
-      <h2>Settings</h2>
+      <h1>Settings</h1>
 
       <section className="settings-section">
-        <h3>Appearance</h3>
+        <h2>Appearance</h2>
         <div className="setting-item">
           <label className="setting-label">
             <span>Dark Mode</span>
@@ -100,7 +112,7 @@ export function Settings({
       </section>
 
       <section className="settings-section">
-        <h3>Quiz Modes</h3>
+        <h2>Quiz Modes</h2>
         <p className="section-description">Enable or disable quiz modes</p>
         <div className="mode-toggles">
           {QUIZ_MODES.map(mode => (
@@ -118,7 +130,7 @@ export function Settings({
       </section>
 
       <section className="settings-section">
-        <h3>Difficulty</h3>
+        <h2>Difficulty</h2>
         <div className="difficulty-options">
           {difficultyOptions.map(option => (
             <button
@@ -136,7 +148,7 @@ export function Settings({
       </section>
 
       <section className="settings-section">
-        <h3>Default Questions per Session</h3>
+        <h2>Default Questions per Session</h2>
         <div className="question-count-options">
           {QUIZ_QUESTION_COUNTS.map(count => (
             <button
@@ -153,8 +165,9 @@ export function Settings({
       </section>
 
       <section className="settings-section">
-        <h3>Data Management</h3>
+        <h2>Data Management</h2>
 
+        <p className="section-description">Progress stays on this device. Importing a backup replaces your current progress.</p>
         <div className="data-actions">
           <button className="action-btn export" onClick={onExportProgress}>
             Export Progress
@@ -177,11 +190,11 @@ export function Settings({
             </p>
           )}
 
-          {importError && (
-            <p className="error-message">{importError}</p>
+          {dataError && (
+            <p role="alert" className="error-message">{dataError}</p>
           )}
           {importSuccess && (
-            <p className="success-message">Progress imported successfully!</p>
+            <p role="status" className="success-message">Progress imported successfully!</p>
           )}
         </div>
 
@@ -213,9 +226,19 @@ export function Settings({
       </section>
 
       <section className="settings-section about">
-        <h3>About</h3>
+        <h2>About</h2>
         <p>Wine Quiz App - Learn wine categories and varietals</p>
         <p className="version">Version 1.0</p>
+        {lastUpdated && (
+          <div className="section-header">
+            <span>Wine data updated {lastUpdated}</span>
+            {onRefresh && (
+              <button className="text-btn" disabled={refreshing} onClick={onRefresh}>
+                {refreshing ? 'Refreshing…' : 'Refresh'}
+              </button>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

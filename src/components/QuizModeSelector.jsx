@@ -1,3 +1,4 @@
+import { Check, Play } from 'lucide-react';
 import { getQuizConfigurationErrors } from '../quiz/generateQuizQuestions';
 import { QUIZ_MODES, QUIZ_QUESTION_COUNTS } from '../quiz/quizModes';
 
@@ -56,11 +57,11 @@ export function QuizModeSelector({
 
   return (
     <div className={`quiz-mode-selector ${darkMode ? 'dark' : ''}`}>
-      <h2>Configure Your Quiz</h2>
+      <h1>Configure Your Quiz</h1>
 
       <section className="selector-section">
         <div className="section-header">
-          <h3>Quiz Modes</h3>
+          <h2>Quiz Modes</h2>
           <button
             className="select-all-btn"
             onClick={handleSelectAllModes}
@@ -76,9 +77,12 @@ export function QuizModeSelector({
                 onClick={() => handleModeToggle(mode.id)}
                 aria-pressed={selectedModes.includes(mode.id)}
               >
-                <span className="mode-icon">{mode.icon}</span>
-                <span className="mode-name">{mode.name}</span>
-                <span className="mode-desc">{mode.description}</span>
+                <span className={`mode-image ${mode.id}`} aria-hidden="true" />
+                <span className="mode-copy">
+                  <span className="mode-name">{mode.name}</span>
+                  <span className="mode-desc">{mode.description}</span>
+                </span>
+                <Check aria-hidden="true" />
               </button>
             ))}
         </div>
@@ -86,7 +90,7 @@ export function QuizModeSelector({
 
       <section className="selector-section">
         <div className="section-header">
-          <h3>Focus Categories</h3>
+          <h2>Focus Categories</h2>
           <button
             className="select-all-btn"
             onClick={handleSelectAllCategories}
@@ -101,19 +105,17 @@ export function QuizModeSelector({
               className={`category-chip ${selectedCategories.includes(category.id) ? 'selected' : ''}`}
               onClick={() => handleCategoryToggle(category.id)}
               aria-pressed={selectedCategories.includes(category.id)}
-              style={{
-                '--category-color': category.color,
-                backgroundColor: selectedCategories.includes(category.id) ? category.color : 'transparent'
-              }}
             >
+              <span className="category-dot" style={{ background: category.color }} />
               {category.name}
+              <Check aria-hidden="true" />
             </button>
           ))}
         </div>
       </section>
 
       <section className="selector-section">
-        <h3>Questions</h3>
+        <h2>Questions</h2>
         <div className="question-count-selector">
           {QUIZ_QUESTION_COUNTS.map(count => (
             <button
@@ -137,11 +139,11 @@ export function QuizModeSelector({
       )}
 
       <button
-        className="start-quiz-btn"
+        className="start-quiz-btn primary-btn"
         onClick={onStartQuiz}
         disabled={!canStart}
       >
-        Start Quiz
+        <Play fill="currentColor" /> Start Quiz
       </button>
     </div>
   );

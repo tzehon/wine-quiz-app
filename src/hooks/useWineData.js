@@ -3,77 +3,72 @@ import { useState, useEffect, useCallback } from 'react';
 const CACHE_KEY = 'wineDataCache';
 const PRONUNCIATION_CACHE_KEY = 'pronunciationCache';
 
-/**
- * Hook for fetching and caching wine data
- */
+function validCatalog(catalog) {
+  return Array.isArray(catalog?.styles) && catalog.styles.length > 0 &&
+    catalog.styles.every(style =>
+      typeof style?.id === 'string' && typeof style.name === 'string' &&
+      typeof style.description === 'string' && Array.isArray(style.wines) &&
+      style.wines.every(wine => typeof wine?.name === 'string' && typeof wine.origin === 'string')
+    );
+}
+
+function readCache(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    // A damaged cache must not prevent a fresh download.
+    return null;
+  }
+}
+
 export function useWineData() {
-  const [wineData, setWineData] = useState(null);
-  const [pronunciations, setPronunciations] = useState(null);
+  const [wineData, setWineData] = useState(() => {
+    const cached = readCache(CACHE_KEY);
+    return validCatalog(cached) ? cached : null;
+  });
+  const [pronunciations, setPronunciations] = useState(
+    () => readCache(PRONUNCIATION_CACHE_KEY)?.pronunciations ?? null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [lastUpdated, setLastUpdated] = useState(null);
 
-  const fetchData = useCallback(async (forceRefresh = false) => {
+  const fetchData = useCallback(async (signal) => {
     setLoading(true);
     setError(null);
-
     try {
-      // Check cache first
-      if (!forceRefresh) {
-        const cachedWines = localStorage.getItem(CACHE_KEY);
-        const cachedPronunciations = localStorage.getItem(PRONUNCIATION_CACHE_KEY);
-
-        if (cachedWines && cachedPronunciations) {
-          const winesData = JSON.parse(cachedWines);
-          const pronData = JSON.parse(cachedPronunciations);
-          setWineData(winesData);
-          setPronunciations(pronData.pronunciations);
-          setLastUpdated(winesData.lastUpdated);
-        }
-      }
-
-      // Fetch fresh data
       const [winesResponse, pronunciationsResponse] = await Promise.all([
-        fetch('/data/wines.json'),
-        fetch('/data/pronunciations.json')
+        fetch('/data/wines.json', { signal }),
+        fetch('/data/pronunciations.json', { signal })
       ]);
-
       if (!winesResponse.ok || !pronunciationsResponse.ok) {
         throw new Error('Failed to fetch wine data');
       }
-
-      const newWinesData = await winesResponse.json();
-      const newPronData = await pronunciationsResponse.json();
-
-      // Update cache
-      localStorage.setItem(CACHE_KEY, JSON.stringify(newWinesData));
-      localStorage.setItem(PRONUNCIATION_CACHE_KEY, JSON.stringify(newPronData));
-
-      setWineData(newWinesData);
-      setPronunciations(newPronData.pronunciations);
-      setLastUpdated(newWinesData.lastUpdated);
-    } catch (err) {
-      // Use cached data if available
-      const cachedWines = localStorage.getItem(CACHE_KEY);
-      const cachedPronunciations = localStorage.getItem(PRONUNCIATION_CACHE_KEY);
-
-      if (cachedWines && cachedPronunciations) {
-        const winesData = JSON.parse(cachedWines);
-        const pronData = JSON.parse(cachedPronunciations);
-        setWineData(winesData);
-        setPronunciations(pronData.pronunciations);
-        setLastUpdated(winesData.lastUpdated);
-        setError('Using cached data (offline)');
-      } else {
-        setError(err.message);
+      const wines = await winesResponse.json();
+      const pronunciationData = await pronunciationsResponse.json();
+      if (!validCatalog(wines) || !pronunciationData?.pronunciations) {
+        throw new Error('Incomplete wine data');
       }
+      if (signal?.aborted) return;
+
+      setWineData(wines);
+      setPronunciations(pronunciationData.pronunciations);
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(wines));
+        localStorage.setItem(PRONUNCIATION_CACHE_KEY, JSON.stringify(pronunciationData));
+      } catch {
+        // Use the fresh library in memory even when the device cache is full.
+      }
+    } catch {
+      if (!signal?.aborted) setError('Check your connection and try again.');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchData();
+    const controller = new AbortController();
+    fetchData(controller.signal);
+    return () => controller.abort();
   }, [fetchData]);
 
   // Get all wines as a flat array
@@ -133,8 +128,8 @@ export function useWineData() {
     pronunciations,
     loading,
     error,
-    lastUpdated,
-    refresh: () => fetchData(true),
+    lastUpdated: wineData?.lastUpdated,
+    refresh: () => fetchData(),
     getAllWines,
     getWinesByStyle,
     getStyle,

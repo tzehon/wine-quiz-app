@@ -96,6 +96,20 @@ describe('Settings', () => {
     })
   })
 
+  it('reports when the browser cannot save a reset or an import', async () => {
+    const user = userEvent.setup()
+    const write = () => { throw new Error('full') }
+    renderSettings({ onResetProgress: write, onImportProgress: write })
+    await user.upload(
+      document.querySelector('input[type="file"]'),
+      new File(['{"stats":{}}'], 'backup.json', { type: 'application/json' }),
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(/current progress is unchanged/)
+    await user.click(screen.getByRole('button', { name: 'Reset All Progress' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, Reset' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/saved progress is unchanged/)
+  })
+
   it('disables incompatible settings while keeping recovery actions available', () => {
     renderSettings({ isReadOnly: true })
 

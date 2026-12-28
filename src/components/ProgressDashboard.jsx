@@ -1,3 +1,5 @@
+import { ChevronRight } from 'lucide-react';
+import { QUIZ_MODES } from '../quiz/quizModes';
 import { useMemo } from 'react';
 import { useCurrentTime } from '../hooks/useCurrentTime';
 import {
@@ -5,7 +7,7 @@ import {
   getProgressSummary
 } from '../utils/progressMetrics';
 
-export function ProgressDashboard({ progress, wineData, darkMode }) {
+export function ProgressDashboard({ progress, wineData, onStartReview, onPracticeMode, isReadOnly }) {
   const now = useCurrentTime();
   const stats = useMemo(
     () => getProgressSummary(progress, wineData, now),
@@ -15,11 +17,14 @@ export function ProgressDashboard({ progress, wineData, darkMode }) {
     () => buildActivityCalendar(progress.streakData.activityDates, now),
     [now, progress.streakData.activityDates]
   );
+  const firstDay = new Date(`${streakCalendar[0].date}T12:00:00`);
+  const dateFormat = { month: 'short', day: 'numeric' };
+  const practicedModes = QUIZ_MODES.filter(mode => progress.stats.byMode?.[mode.id]?.answered > 0);
   const trackedQuestions = stats.totalQuestions - stats.untrackedQuestionCount;
 
   return (
-    <div className={`progress-dashboard ${darkMode ? 'dark' : ''}`}>
-      <h2>Your Progress</h2>
+    <div className="progress-dashboard">
+      <h1>Your Progress</h1>
 
       <div className="stats-grid">
         <div className="stat-card primary">
@@ -49,11 +54,35 @@ export function ProgressDashboard({ progress, wineData, darkMode }) {
           <div className="stat-value">{stats.dueCount}</div>
           <div className="stat-label">Style Reviews Due</div>
           <div className="stat-sublabel">{stats.scheduledCount} scheduled</div>
+          {stats.dueCount > 0 && (
+            <button className="text-btn" disabled={isReadOnly} onClick={onStartReview}>Review now <ChevronRight /></button>
+          )}
         </div>
       </div>
 
+      {practicedModes.length > 0 && (
+        <section className="progress-section">
+          <h2>Accuracy by mode</h2>
+          {practicedModes.map(mode => {
+            const { correct, answered } = progress.stats.byMode[mode.id];
+            const enabled = progress.settings.enabledModes.includes(mode.id);
+            return (
+              <div key={mode.id} className="mode-stats">
+                <span aria-hidden="true" className={`mode-image ${mode.id}`} />
+                <span>{mode.name}<small>{correct} of {answered} correct</small></span>
+                <strong>{Math.round(correct / answered * 100)}%</strong>
+                {enabled && (
+                  <button className="text-btn" disabled={isReadOnly} onClick={() => onPracticeMode(mode.id)}
+                    aria-label={`Practice ${mode.name}`}>Practice <ChevronRight /></button>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      )}
+
       <section className="progress-section">
-        <h3>Category Practice</h3>
+        <h2>Category Practice</h2>
         <div className="category-progress-list">
           {stats.categoryCoverage.map(category => {
             const practicePercent = category.total > 0
@@ -70,7 +99,7 @@ export function ProgressDashboard({ progress, wineData, darkMode }) {
                   />
                   <span className="category-name">{category.name}</span>
                   <span className="category-stats">
-                    {category.practiced}/{category.total} wines
+                    {category.practiced}/{category.total} {category.total === 1 ? 'wine' : 'wines'}
                   </span>
                 </div>
                 <div className="progress-bar-container">
@@ -78,7 +107,7 @@ export function ProgressDashboard({ progress, wineData, darkMode }) {
                     className="progress-bar-fill"
                     style={{
                       width: `${practicePercent}%`,
-                      backgroundColor: category.color
+                      backgroundColor: `color-mix(in srgb, ${category.color} 55%, var(--ink))`
                     }}
                   />
                 </div>
@@ -95,13 +124,24 @@ export function ProgressDashboard({ progress, wineData, darkMode }) {
       </section>
 
       <section className="progress-section">
-        <h3>Activity Calendar</h3>
+        <div className="section-header calendar-header">
+          <h2>Activity Calendar</h2>
+          <span className="calendar-range">
+            {firstDay.toLocaleDateString('en', dateFormat)} – {now.toLocaleDateString('en', dateFormat)}
+          </span>
+        </div>
         <div className="streak-calendar">
-          {streakCalendar.map(day => (
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day =>
+            <span key={day} className="weekday" aria-hidden="true">{day}</span>
+          )}
+          {streakCalendar.map((day, index) => (
             <div
               key={day.date}
               className={`calendar-day ${day.isActive ? 'active' : ''} ${day.isToday ? 'today' : ''}`}
+              style={index === 0 ? { gridColumnStart: firstDay.getDay() || 7 } : undefined}
               title={day.date}
+              aria-label={`${day.date}, ${day.isActive ? 'active' : 'no activity'}${day.isToday ? ', today' : ''}`}
+              role="img"
             >
               {day.day}
             </div>
@@ -110,7 +150,7 @@ export function ProgressDashboard({ progress, wineData, darkMode }) {
       </section>
 
       <section className="progress-section">
-        <h3>Quiz Statistics</h3>
+        <h2>Quiz Statistics</h2>
         <div className="quiz-stats">
           <div className="quiz-stat">
             <span className="quiz-stat-value">{progress.stats.totalQuizzes}</span>

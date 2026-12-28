@@ -109,6 +109,10 @@ describe('progress schema migration', () => {
   it('rejects future schema versions and malformed imports', () => {
     expect(parseProgressImport(JSON.stringify({ schemaVersion: 999 }))).toBeNull()
     expect(parseProgressImport('[]')).toBeNull()
+    expect(parseProgressImport('{}')).toBeNull()
+    expect(parseProgressImport('{"styles":[]}')).toBeNull()
+    expect(parseProgressImport('{"settings":false}')).toBeNull()
+    expect(parseProgressImport('{"wineProgress":{}}')).not.toBeNull()
     expect(parseProgressImport('{bad')).toBeNull()
   })
 })

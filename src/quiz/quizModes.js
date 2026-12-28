@@ -2,38 +2,32 @@ const modeDefinitions = [
   {
     id: 'category-match',
     name: 'Category Match',
-    description: 'Match wines to their style category',
-    icon: '🏷️'
+    description: 'Match a wine to its style'
   },
   {
     id: 'wine-selection',
     name: 'Wine Selection',
-    description: 'Select all wines in a category',
-    icon: '☑️'
+    description: 'Pick every wine in a style'
   },
   {
     id: 'quick-fire',
     name: 'Quick Fire',
-    description: 'Rapid yes/no questions with timer',
-    icon: '⚡'
+    description: 'Beat the 10-second clock'
   },
   {
     id: 'description-match',
     name: 'Description Match',
-    description: 'Match descriptions to categories',
-    icon: '📝'
+    description: 'Identify a style from clues'
   },
   {
     id: 'odd-one-out',
     name: 'Odd One Out',
-    description: 'Find the wine that does not belong',
-    icon: '🔍'
+    description: 'Spot the wine that differs'
   },
   {
     id: 'origin-match',
     name: 'Origin Match',
-    description: 'Match wines to their country',
-    icon: '🌍'
+    description: 'Pair wines with countries'
   }
 ];
 

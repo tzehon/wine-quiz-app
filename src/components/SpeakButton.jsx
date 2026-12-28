@@ -1,3 +1,4 @@
+import { Volume1, Volume2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { speakWineName, isSpeechSupported } from '../utils/speak';
 
@@ -33,9 +34,10 @@ export function SpeakButton({ text, className = '' }) {
       onClick={handleSpeak}
       title={`Listen to pronunciation of "${text}"`}
       aria-label={`Listen to pronunciation of ${text}`}
+      aria-pressed={isSpeaking}
       type="button"
     >
-      {isSpeaking ? '🔊' : '🔈'}
+      {isSpeaking ? <Volume2 /> : <Volume1 />}
     </button>
   );
 }

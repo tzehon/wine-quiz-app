@@ -39,6 +39,7 @@ describe('QuickFire', () => {
       wineName: 'Riesling',
       categoryId: 'aromatic-white',
       explanation: "Time's up! The answer was Yes.",
+      note: "Riesling belongs to the Aromatic White Wine category.",
     })
 
     act(() => vi.advanceTimersByTime(5_000))

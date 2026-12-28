@@ -47,6 +47,19 @@ function randomItem(items, rng) {
   return items[randomIndex(items.length, rng)];
 }
 
+// Draw each eligible target once before repeating it. Share the pool across
+// single-wine modes so a preceding question is less likely to give away the next.
+function drawTarget(items, { seenTargets, rng }) {
+  let remaining = items.filter(item => !seenTargets.has(item));
+  if (!remaining.length) {
+    items.forEach(item => seenTargets.delete(item));
+    remaining = items;
+  }
+  const target = randomItem(remaining, rng);
+  seenTargets.add(target);
+  return target;
+}
+
 function shuffle(items, rng) {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
@@ -91,7 +104,7 @@ function firstSentence(value) {
 
 function generateCategoryMatchQuestion(context) {
   const { selectedWines, catalogStyles, optionCount, rng, targetWine } = context;
-  const wine = targetWine || randomItem(selectedWines, rng);
+  const wine = targetWine || drawTarget(selectedWines, context);
   const correctStyle = catalogStyles.find(style => style.id === wine.styleId);
   const incorrectStyles = randomItems(
     catalogStyles.filter(style => style.id !== wine.styleId),
@@ -121,13 +134,13 @@ function generateCategoryMatchQuestion(context) {
     wine,
     options,
     correctAnswer: correctStyle.id,
-    hint: `This wine originates from ${wine.origin}.`
+    hint: `Origin · ${wine.origin}`
   };
 }
 
 function generateWineSelectionQuestion(context) {
   const { selectedStyles, catalogWines, rng } = context;
-  const style = randomItem(selectedStyles, rng);
+  const style = drawTarget(selectedStyles, context);
   const incorrectCandidates = catalogWines.filter(wine => wine.styleId !== style.id);
   const incorrectCount = Math.min(
     MAX_WINE_SELECTION_DISTRACTORS,
@@ -168,16 +181,17 @@ function generateWineSelectionQuestion(context) {
 
 function generateQuickFireQuestion(context) {
   const { selectedWines, catalogStyles, rng } = context;
-  const wine = randomItem(selectedWines, rng);
+  const wine = drawTarget(selectedWines, context);
   const correctStyle = catalogStyles.find(style => style.id === wine.styleId);
   const isTrue = readRandom(rng) >= 0.5;
   const statementStyle = isTrue
     ? correctStyle
     : randomItem(catalogStyles.filter(style => style.id !== wine.styleId), rng);
 
+  const styleLabel = statementStyle.name.toLowerCase().replace(' wine', '');
   return {
     mode: 'quick-fire',
-    statement: `${wine.name} is a ${statementStyle.name.toLowerCase().replace(' wine', '')}`,
+    statement: `${wine.name} is ${/^[aeiou]/i.test(styleLabel) ? 'an' : 'a'} ${styleLabel} wine.`,
     isTrue,
     wine,
     correctStyle,
@@ -187,7 +201,7 @@ function generateQuickFireQuestion(context) {
 
 function generateDescriptionMatchQuestion(context) {
   const { selectedStyles, catalogStyles, optionCount, rng } = context;
-  const style = randomItem(selectedStyles, rng);
+  const style = drawTarget(selectedStyles, context);
   const exampleWines = style.wines.slice(0, 2).map(wine => wine.name).join(', ');
   const incorrectStyles = randomItems(
     catalogStyles.filter(candidate => candidate.id !== style.id),
@@ -227,7 +241,7 @@ function generateOddOneOutQuestion(context) {
     style.wines.length >= 3 &&
     selectedStyles.some(candidate => candidate.id !== style.id && candidate.wines.length > 0)
   );
-  const mainStyle = randomItem(mainStyleCandidates, rng);
+  const mainStyle = drawTarget(mainStyleCandidates, context);
   const mainWines = randomItems(mainStyle.wines, 3, rng);
   const oddStyle = randomItem(
     selectedStyles.filter(style => style.id !== mainStyle.id && style.wines.length > 0),
@@ -256,7 +270,7 @@ function generateOddOneOutQuestion(context) {
     oddWine: oddWine.name,
     mainStyle,
     oddStyle,
-    hint: 'Three wines share the same style category. Look for the one from a different category.'
+    hint: `Three of the wines belong to the ${mainStyle.name} category.`
   };
 }
 
@@ -266,7 +280,7 @@ function generateOriginMatchQuestion(context) {
     const correctOrigins = parseOrigins(wine.origin);
     return correctOrigins.length > 0 && catalogOrigins.some(origin => !correctOrigins.includes(origin));
   });
-  const wine = randomItem(eligibleWines, rng);
+  const wine = drawTarget(eligibleWines, context);
   const correctOrigins = parseOrigins(wine.origin);
   const incorrectOrigins = catalogOrigins.filter(origin => !correctOrigins.includes(origin));
   const incorrectCount = Math.min(
@@ -284,7 +298,7 @@ function generateOriginMatchQuestion(context) {
     wine,
     options,
     correctOrigins,
-    hint: `This is a ${wine.styleName.toLowerCase()}.`
+    hint: `Style · ${wine.styleName}`
   };
 }
 
@@ -340,6 +354,7 @@ export function generateQuizQuestions({
   const modeSequence = shuffle(selectedModes, rng);
   const context = {
     selectedStyles,
+    seenTargets: new Set(),
     selectedWines,
     catalogStyles,
     catalogWines,

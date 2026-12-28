@@ -45,9 +45,9 @@ describe('SpeakButton', () => {
     fireEvent.click(button)
     expect(window.speechSynthesis.speak).toHaveBeenCalledOnce()
     expect(parentClick).not.toHaveBeenCalled()
-    expect(button).toHaveTextContent('🔊')
+    expect(button).toHaveAttribute('aria-pressed', 'true')
 
     act(() => vi.advanceTimersByTime(1500))
-    expect(button).toHaveTextContent('🔈')
+    expect(button).toHaveAttribute('aria-pressed', 'false')
   })
 })

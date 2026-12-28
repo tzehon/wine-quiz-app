@@ -2,13 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 
 const TIMER_DURATION = 10; // seconds
 
-export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, darkMode }) {
+export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, paused }) {
   const [timeLeft, setTimeLeft] = useState(TIMER_DURATION);
   const timerRef = useRef(null);
   const answeredRef = useRef(false);
 
   useEffect(() => {
-    if (showFeedback) return undefined;
+    if (showFeedback || paused) return undefined;
 
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => Math.max(0, prev - 1));
@@ -19,18 +19,19 @@ export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, darkMode
         clearInterval(timerRef.current);
       }
     };
-  }, [showFeedback]);
+  }, [showFeedback, paused]);
 
   useEffect(() => {
-    if (timeLeft !== 0 || answeredRef.current || showFeedback) return;
+    if (timeLeft !== 0 || answeredRef.current || showFeedback || paused) return;
 
     answeredRef.current = true;
     onTimeUp(null, false, {
       wineName: question.wine.name,
       categoryId: question.wine.styleId,
-      explanation: `Time's up! The answer was ${question.isTrue ? 'Yes' : 'No'}.`
+      explanation: `Time's up! The answer was ${question.isTrue ? 'Yes' : 'No'}.`,
+      note: `${question.wine.name} belongs to the ${question.correctStyle.name} category.`
     });
-  }, [onTimeUp, question, showFeedback, timeLeft]);
+  }, [onTimeUp, paused, question, showFeedback, timeLeft]);
 
   const handleAnswer = (userAnswer) => {
     if (showFeedback || answeredRef.current) return;
@@ -43,9 +44,8 @@ export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, darkMode
     onAnswer(userAnswer, isCorrect, {
       wineName: question.wine.name,
       categoryId: question.wine.styleId,
-      explanation: isCorrect
-        ? 'Correct!'
-        : `${question.wine.name} is a ${question.correctStyle.name.toLowerCase().replace(' wine', '')}.`
+      explanation: `${question.wine.name} belongs to the ${question.correctStyle.name} category.`,
+      note: question.correctStyle.description
     });
   };
 
@@ -53,26 +53,24 @@ export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, darkMode
   const timerColor = timeLeft <= 3 ? '#A94442' : timeLeft <= 5 ? '#C5A572' : '#2D5A3D';
 
   return (
-    <div className={`quiz-mode quick-fire ${darkMode ? 'dark' : ''}`}>
+    <div className="quiz-mode quick-fire">
       <div className="timer-container">
-        <div
-          className="timer-bar"
-          style={{
-            width: `${timerPercentage}%`,
-            backgroundColor: timerColor
-          }}
-        />
-        <span className="timer-text" role="timer" aria-live="polite">{timeLeft}s</span>
+        <div className="timer-track">
+          <div className="timer-bar"
+            style={{ width: `${timerPercentage}%`, backgroundColor: timerColor }}
+          />
+        </div>
+        <span className="timer-text" role="timer">{timeLeft}s</span>
       </div>
 
       <div className="question-prompt">
-        <h3>True or False?</h3>
+        <h2>True or False?</h2>
         <div className="statement">{question.statement}</div>
       </div>
 
       <div className="yes-no-buttons">
         <button
-          className={`yes-btn ${
+          className={`answer yes-btn ${
             showFeedback
               ? question.isTrue
                 ? 'correct'
@@ -85,7 +83,7 @@ export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, darkMode
           Yes
         </button>
         <button
-          className={`no-btn ${
+          className={`answer no-btn ${
             showFeedback
               ? !question.isTrue
                 ? 'correct'

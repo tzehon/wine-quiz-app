@@ -1,134 +1,66 @@
 import { useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { SpeakButton } from '../components/SpeakButton';
+import { Hint } from './Hint';
 
-export function WineSelection({ question, onAnswer, showFeedback, darkMode }) {
+export function WineSelection({ question, onAnswer, showFeedback }) {
   const [selected, setSelected] = useState(new Set());
-  const [showHint, setShowHint] = useState(false);
-  const [hoveredOption, setHoveredOption] = useState(null);
 
   const handleToggle = (wineName) => {
-    if (showFeedback) return;
-
-    const newSelected = new Set(selected);
-    if (newSelected.has(wineName)) {
-      newSelected.delete(wineName);
-    } else {
-      newSelected.add(wineName);
-    }
-    setSelected(newSelected);
+    const next = new Set(selected);
+    if (next.has(wineName)) next.delete(wineName);
+    else next.add(wineName);
+    setSelected(next);
   };
 
   const handleSubmit = () => {
-    const selectedArray = Array.from(selected);
-    const correctArray = question.correctWines;
+    const picks = Array.from(selected);
+    const missed = question.correctWines.filter(wine => !selected.has(wine));
+    const wrongPicks = picks.filter(wine => !question.correctWines.includes(wine));
+    const isCorrect = !missed.length && !wrongPicks.length;
+    const corrections = [];
+    if (missed.length) corrections.push(`You missed ${missed.join(', ')}.`);
+    if (wrongPicks.length) corrections.push(`Remove ${wrongPicks.join(', ')}.`);
 
-    // Check if selection matches exactly
-    const isCorrect =
-      selectedArray.length === correctArray.length &&
-      selectedArray.every(w => correctArray.includes(w));
-
-    const missed = correctArray.filter(w => !selected.has(w));
-    const wrongPicks = selectedArray.filter(w => !correctArray.includes(w));
-
-    let explanation = '';
-    if (isCorrect) {
-      explanation = 'Perfect! You selected all the correct wines.';
-    } else {
-      if (missed.length > 0) {
-        explanation += `Missed: ${missed.join(', ')}. `;
-      }
-      if (wrongPicks.length > 0) {
-        explanation += `Incorrect selections: ${wrongPicks.join(', ')}.`;
-      }
-    }
-
-    onAnswer(selectedArray, isCorrect, {
+    onAnswer(picks, isCorrect, {
       categoryId: question.style.id,
-      explanation
+      explanation: isCorrect ? 'You found all the matching wines.' : corrections.join(' '),
+      note: question.hint
     });
   };
 
   return (
-    <div className={`quiz-mode wine-selection ${darkMode ? 'dark' : ''}`}>
+    <div className="quiz-mode wine-selection">
       <div className="question-prompt">
-        <h3>Select all wines in this category:</h3>
-        <div
-          className="category-badge"
-          style={{ backgroundColor: question.style.color }}
-        >
+        <h2>Select {question.correctCount} {question.correctCount === 1 ? 'wine' : 'wines'} in this category</h2>
+        <div className="category-badge">
+          <span className="category-dot" style={{ background: question.style.color }} />
           {question.style.name}
         </div>
-        {!showFeedback && question.correctCount && (
-          <div className="selection-hint">
-            Select {question.correctCount} wine{question.correctCount > 1 ? 's' : ''}
-          </div>
-        )}
       </div>
-
-      {!showFeedback && question.hint && (
-        <div className="hint-container">
-          {showHint ? (
-            <div className="hint-text">{question.hint}</div>
-          ) : (
-            <button className="hint-btn" onClick={() => setShowHint(true)}>
-              Show Hint
-            </button>
-          )}
-        </div>
-      )}
-
+      {!showFeedback && <Hint>{question.hint}</Hint>}
       <div className="checkbox-grid">
-        {question.options.map((option) => (
-          <div key={option.name} className="checkbox-wrapper">
-            <label
-              className={`checkbox-option ${selected.has(option.name) ? 'selected' : ''} ${
-                showFeedback
-                  ? option.isCorrect
-                    ? 'correct'
-                    : selected.has(option.name)
-                      ? 'incorrect'
-                      : ''
-                  : ''
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={selected.has(option.name)}
-                onChange={() => handleToggle(option.name)}
-                disabled={showFeedback}
-              />
-              <span className="checkbox-text">{option.name}</span>
-              <SpeakButton text={option.name} />
-              {showFeedback && option.isCorrect && (
-                <span className="correct-indicator">✓</span>
-              )}
-              {!showFeedback && option.origin && (
-                <span className="info-icon-wrapper">
-                  <span
-                    className="info-icon"
-                    onMouseEnter={() => setHoveredOption(option.name)}
-                    onMouseLeave={() => setHoveredOption(null)}
-                  >
-                    ⓘ
-                  </span>
-                  {hoveredOption === option.name && (
-                    <div className="checkbox-tooltip">
-                      <span className="tooltip-origin">{option.origin}</span>
-                    </div>
-                  )}
-                </span>
-              )}
-            </label>
-          </div>
-        ))}
+        {question.options.map(option => {
+          const checked = selected.has(option.name);
+          const state = showFeedback
+            ? option.isCorrect ? 'correct' : checked ? 'incorrect' : ''
+            : checked ? 'selected' : '';
+          return (
+            <div key={option.name} className={`checkbox-option ${state}`}>
+              <label>
+                <input type="checkbox" checked={checked}
+                  onChange={() => handleToggle(option.name)} disabled={showFeedback} />
+                <span>{option.name}</span>
+              </label>
+              {state === 'correct' && <Check aria-label="Correct wine" />}
+              {state === 'incorrect' && <X aria-label="Incorrect wine" />}
+              {!showFeedback && <SpeakButton text={option.name} />}
+            </div>
+          );
+        })}
       </div>
-
       {!showFeedback && (
-        <button
-          className="submit-btn"
-          onClick={handleSubmit}
-          disabled={selected.size === 0}
-        >
+        <button className="primary-btn submit-btn" onClick={handleSubmit} disabled={selected.size === 0}>
           Submit ({selected.size} selected)
         </button>
       )}

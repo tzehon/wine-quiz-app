@@ -1,186 +1,178 @@
-import { useState, useMemo } from 'react';
+import { useState, useRef } from 'react';
+import {
+  Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Search, X
+} from 'lucide-react';
+import { SpeakButton } from './SpeakButton';
+import { Dialog } from './Dialog';
 
-export function StudyMode({
-  wineData,
-  pronunciations,
-  progress,
-  onMarkStudyStatus,
-  darkMode
-}) {
-  const [selectedStyle, setSelectedStyle] = useState(null);
-  const [selectedWine, setSelectedWine] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+const filters = [
+  { id: 'all', label: 'All wines' },
+  { id: 'needs-study', label: 'Study list' },
+  { id: 'known', label: 'Known' }
+];
 
-  const filteredStyles = useMemo(() => {
-    if (!wineData || !searchQuery) return wineData?.styles || [];
+function searchable(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').toLowerCase().trim();
+}
 
-    const query = searchQuery.toLowerCase();
-    return wineData.styles.map(style => ({
-      ...style,
-      wines: style.wines.filter(wine =>
-        wine.name.toLowerCase().includes(query) ||
-        wine.origin.toLowerCase().includes(query)
-      )
-    })).filter(style => style.wines.length > 0);
-  }, [wineData, searchQuery]);
-
-  const getWineProgress = (wineName) => {
-    return progress.wineProgress[wineName] || {
-      timesCorrect: 0,
-      timesIncorrect: 0,
-      studyStatus: null
-    };
-  };
-
-  const handleWineClick = (wine, style) => {
-    setSelectedWine({
-      ...wine,
-      styleId: style.id,
-      styleName: style.name,
-      styleColor: style.color,
-      styleDescription: style.description
-    });
-  };
-
-  if (!wineData) {
-    return (
-      <div className={`study-mode loading ${darkMode ? 'dark' : ''}`}>
-        <p>Loading wine data...</p>
-      </div>
-    );
-  }
+function WineDetails({ deck, onClose, pronunciations, progress, onMarkStudyStatus, isReadOnly }) {
+  const [index, setIndex] = useState(deck.start);
+  const { wine, style } = deck.wines[index];
+  const record = progress.wineProgress[wine.name];
+  const pronunciation = pronunciations?.[wine.name]?.simple;
+  const toggleStatus = status => onMarkStudyStatus(wine.name, record?.studyStatus === status ? null : status);
+  const inList = record?.studyStatus === 'needs-study';
 
   return (
-    <div className={`study-mode ${darkMode ? 'dark' : ''}`}>
-      <h2>Study Mode</h2>
+    <Dialog className="wine-detail-card" labelledBy="wine-title" onClose={onClose}>
+      <div className="section-header">
+        <span className="eyebrow">Wine {index + 1} of {deck.wines.length}</span>
+        <button className="icon-btn close-detail" aria-label="Close" onClick={onClose}><X /></button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="wine-title">{wine.name}</h2>
+        <p className="pronunciation">
+          {pronunciation && <span>{pronunciation}</span>}
+          <SpeakButton key={wine.name} text={wine.name} />
+        </p>
+        <dl className="wine-facts">
+          <div><dt>Origin</dt><dd>{wine.origin}</dd></div>
+          <div><dt>Style</dt><dd><span className="category-dot" style={{ background: style.color }} />{style.name}</dd></div>
+        </dl>
+        <p>{style.description}</p>
+        <p className="progress-info">{record?.timesCorrect ?? 0} correct · {record?.timesIncorrect ?? 0} incorrect</p>
+      </div>
+      <div className="study-actions">
+        <button className={`study-btn ${record?.studyStatus === 'known' ? 'active' : ''}`}
+          aria-pressed={record?.studyStatus === 'known'} disabled={isReadOnly} onClick={() => toggleStatus('known')}>
+          <Check /> I know this
+        </button>
+        <button className={`study-btn ${inList ? 'active' : ''}`} aria-pressed={inList}
+          disabled={isReadOnly} onClick={() => toggleStatus('needs-study')}>
+          {inList ? <BookmarkCheck /> : <Bookmark />} {inList ? 'On study list' : 'Need to study'}
+        </button>
+      </div>
+      {deck.wines.length > 1 && (
+        <div className="section-header study-navigation">
+          <button className="text-btn" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+            <ChevronLeft /> Previous
+          </button>
+          <button className="text-btn" disabled={index === deck.wines.length - 1} onClick={() => setIndex(index + 1)}>
+            Next <ChevronRight />
+          </button>
+        </div>
+      )}
+    </Dialog>
+  );
+}
 
+export function StudyMode({ wineData, pronunciations, progress, onMarkStudyStatus, onReview, isReadOnly }) {
+  const [selectedStyle, setSelectedStyle] = useState(null);
+  const [deck, setDeck] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const searchRef = useRef(null);
+
+  const query = searchable(searchQuery);
+  const filtered = Boolean(query) || filter !== 'all';
+  const counts = { all: 0, 'needs-study': 0, known: 0 };
+  const styles = wineData.styles.map(style => {
+    const wines = style.wines.filter(wine => {
+      const status = progress.wineProgress[wine.name]?.studyStatus;
+      counts.all++;
+      if (status === 'known' || status === 'needs-study') counts[status]++;
+      return (filter === 'all' || filter === status) &&
+        [wine.name, wine.origin, style.name].some(field => searchable(field).includes(query));
+    });
+    return { ...style, wines };
+  }).filter(style => style.wines.length > 0);
+
+  const matches = styles.flatMap(style => style.wines.map(wine => ({ wine, style })));
+  const showDetails = (wine, style) => {
+    // Keep the current deck stable while changes move wines between filters.
+    const wines = filtered ? matches : style.wines.map(wine => ({ wine, style }));
+    setDeck({ wines, start: wines.findIndex(item => item.wine === wine) });
+  };
+
+  return (
+    <div className="study-mode">
+      <h1>Study Mode</h1>
       <div className="search-bar">
-        <input
-          type="text"
-          placeholder="Search wines..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+        <Search />
+        <input ref={searchRef} type="text" placeholder="Search by wine, style or origin"
+          aria-label="Search by wine, style or origin" value={searchQuery}
+          onChange={event => setSearchQuery(event.target.value)} />
         {searchQuery && (
-          <button
-            className="clear-search"
-            onClick={() => setSearchQuery('')}
-          >
-            Clear
+          <button className="icon-btn" aria-label="Clear search"
+            onClick={() => { setSearchQuery(''); searchRef.current.focus(); }}>
+            <X />
           </button>
         )}
       </div>
-
-      <div className="study-layout">
-        <div className="wine-list">
-          {filteredStyles.map(style => (
-            <div key={style.id} className="style-group">
-              <button
-                className={`style-header ${selectedStyle === style.id ? 'expanded' : ''}`}
-                onClick={() => setSelectedStyle(selectedStyle === style.id ? null : style.id)}
-                style={{ '--style-color': style.color }}
-              >
-                <span
-                  className="style-color-bar"
-                  style={{ backgroundColor: style.color }}
-                />
-                <span className="style-name">{style.name}</span>
-                <span className="style-count">{style.wines.length} wines</span>
-                <span className="expand-icon">{selectedStyle === style.id ? '-' : '+'}</span>
-              </button>
-
-              {(selectedStyle === style.id || searchQuery) && (
-                <div className="wines-in-style">
-                  {style.wines.map(wine => {
-                    const wineProgress = getWineProgress(wine.name);
-                    return (
-                      <button
-                        key={wine.name}
-                        className={`wine-item ${selectedWine?.name === wine.name ? 'selected' : ''}`}
-                        onClick={() => handleWineClick(wine, style)}
-                      >
-                        <span className="wine-name">{wine.name}</span>
-                        <span className="wine-origin">{wine.origin}</span>
-                        {wineProgress.studyStatus && (
-                          <span className={`study-status ${wineProgress.studyStatus}`}>
-                            {wineProgress.studyStatus === 'known' ? '✓' : '?'}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {selectedWine && (
-          <div className="wine-detail-card">
-            <button
-              className="close-detail"
-              onClick={() => setSelectedWine(null)}
-            >
-              Close
-            </button>
-
-            <div
-              className="wine-header"
-              style={{ backgroundColor: selectedWine.styleColor }}
-            >
-              <h3>{selectedWine.name}</h3>
-              <span className="origin">{selectedWine.origin}</span>
-            </div>
-
-            <div className="wine-body">
-              <div className="detail-row">
-                <span className="label">Category</span>
-                <span className="value">{selectedWine.styleName}</span>
-              </div>
-
-              {pronunciations && pronunciations[selectedWine.name] && (
-                <div className="detail-row">
-                  <span className="label">Pronunciation</span>
-                  <span className="value pronunciation">
-                    {pronunciations[selectedWine.name].simple}
-                  </span>
-                </div>
-              )}
-
-              <div className="detail-row full">
-                <span className="label">About this style</span>
-                <p className="value description">{selectedWine.styleDescription}</p>
-              </div>
-
-              <div className="progress-info">
-                <div className="progress-stat">
-                  <span className="stat-value">{getWineProgress(selectedWine.name).timesCorrect}</span>
-                  <span className="stat-label">Correct</span>
-                </div>
-                <div className="progress-stat">
-                  <span className="stat-value">{getWineProgress(selectedWine.name).timesIncorrect}</span>
-                  <span className="stat-label">Incorrect</span>
-                </div>
-              </div>
-
-              <div className="study-actions">
-                <button
-                  className={`study-btn known ${getWineProgress(selectedWine.name).studyStatus === 'known' ? 'active' : ''}`}
-                  onClick={() => onMarkStudyStatus(selectedWine.name, 'known')}
-                >
-                  I know this
-                </button>
-                <button
-                  className={`study-btn needs-study ${getWineProgress(selectedWine.name).studyStatus === 'needs-study' ? 'active' : ''}`}
-                  onClick={() => onMarkStudyStatus(selectedWine.name, 'needs-study')}
-                >
-                  Need to study
-                </button>
-              </div>
-            </div>
-          </div>
+      <div className="filters">
+        {filters.map(({ id, label }) => (
+          <button key={id} className="filter-btn" aria-pressed={filter === id} onClick={() => setFilter(id)}>
+            {label} <span>{counts[id]}</span>
+          </button>
+        ))}
+      </div>
+      <div className="section-header matches-header">
+        <span role="status">{matches.length} {matches.length === 1 ? 'wine' : 'wines'} · {styles.length} {styles.length === 1 ? 'style' : 'styles'}</span>
+        {filtered && matches.length > 0 && (
+          <button className="text-btn" disabled={isReadOnly}
+            onClick={() => onReview(matches.map(({ wine }) => wine.name))}>
+            Quiz {matches.length === 1 ? 'this wine' : 'these wines'} <ChevronRight />
+          </button>
         )}
       </div>
+      {!matches.length && (
+        <div className="empty-state">
+          <h2>{query ? 'No matching wines' : filter === 'known' ? 'No wines marked as known' : 'Your study list is empty'}</h2>
+          <p>{query ? 'Try a different name, style or country.'
+            : `Open a wine and choose “${filter === 'known' ? 'I know this' : 'Need to study'}” to add it here.`}</p>
+          <button className="secondary-btn" onClick={() => { setSearchQuery(''); setFilter('all'); }}>
+            Show all wines
+          </button>
+        </div>
+      )}
+      <div className="wine-list">
+        {styles.map(style => {
+          const expanded = filtered || selectedStyle === style.id;
+          const label = (
+            <>
+              <span className="category-dot" style={{ backgroundColor: style.color }} />
+              <span className="style-name">{style.name}</span>
+              <span className="style-count">{style.wines.length} {style.wines.length === 1 ? 'wine' : 'wines'}</span>
+            </>
+          );
+          return (
+            <section key={style.id} className="style-group">
+              {filtered ? <h2 className="style-header">{label}</h2> : (
+                <button className="style-header" aria-expanded={expanded}
+                  onClick={() => setSelectedStyle(expanded ? null : style.id)}>
+                  {label} <ChevronDown />
+                </button>
+              )}
+              {expanded && style.wines.map(wine => {
+                const status = progress.wineProgress[wine.name]?.studyStatus;
+                return (
+                  <button key={wine.name} className="wine-item" onClick={() => showDetails(wine, style)}>
+                    {wine.name}
+                    {status === 'known' && <Check className="known" aria-label="Known" />}
+                    {status === 'needs-study' && <Bookmark aria-label="On study list" />}
+                    <span className="wine-origin">{wine.origin}</span>
+                    <ChevronRight />
+                  </button>
+                );
+              })}
+            </section>
+          );
+        })}
+      </div>
+      {deck && (
+        <WineDetails deck={deck} onClose={() => setDeck(null)} pronunciations={pronunciations}
+          progress={progress} onMarkStudyStatus={onMarkStudyStatus} isReadOnly={isReadOnly} />
+      )}
     </div>
   );
 }

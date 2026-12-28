@@ -1,85 +1,50 @@
-import { useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { SpeakButton } from '../components/SpeakButton';
+import { Hint } from './Hint';
 
-export function OriginMatch({ question, onAnswer, showFeedback, darkMode }) {
-  const [showHint, setShowHint] = useState(false);
+const flags = {
+  Spain: '🇪🇸', France: '🇫🇷', Italy: '🇮🇹', Germany: '🇩🇪', Austria: '🇦🇹',
+  USA: '🇺🇸', Chile: '🇨🇱', Argentina: '🇦🇷', Portugal: '🇵🇹', Australia: '🇦🇺',
+  'New Zealand': '🇳🇿', 'South Africa': '🇿🇦', Croatia: '🇭🇷'
+};
 
+export function OriginMatch({ question, onAnswer, showFeedback, lastAnswer }) {
   const handleSelect = (option) => {
-    if (showFeedback) return;
-
-    const isCorrect = question.correctOrigins.includes(option.origin);
-
-    onAnswer(option.origin, isCorrect, {
+    onAnswer(option.origin, question.correctOrigins.includes(option.origin), {
       wineName: question.wine.name,
       categoryId: question.wine.styleId,
-      explanation: isCorrect
-        ? `Correct! ${question.wine.name} originates from ${question.wine.origin}.`
-        : `${question.wine.name} actually originates from ${question.wine.origin}.`
+      explanation: question.wine.origin === 'Various'
+        ? `${question.wine.name} is made in many countries.`
+        : `${question.wine.name} is associated with ${question.correctOrigins.join(' and ')}.`,
+      note: question.hint
     });
   };
 
   return (
-    <div className={`quiz-mode origin-match ${darkMode ? 'dark' : ''}`}>
+    <div className="quiz-mode origin-match">
       <div className="question-prompt">
-        <h3>Where does this wine originate?</h3>
+        <h2>Where does this wine originate?</h2>
         <div className="wine-name">
           {question.wine.name}
-          <SpeakButton text={question.wine.name} className="speak-inline" />
+          <SpeakButton text={question.wine.name} />
         </div>
+        {question.correctOrigins.length > 1 && <p>Choose any one of its origins.</p>}
       </div>
-
-      {!showFeedback && question.hint && (
-        <div className="hint-container">
-          {showHint ? (
-            <div className="hint-text">{question.hint}</div>
-          ) : (
-            <button className="hint-btn" onClick={() => setShowHint(true)}>
-              Show Hint
-            </button>
-          )}
-        </div>
-      )}
-
+      {!showFeedback && <Hint>{question.hint}</Hint>}
       <div className="origin-options">
-        {question.options.map((option, index) => (
-          <button
-            key={index}
-            className={`origin-btn ${
-              showFeedback
-                ? option.isCorrect
-                  ? 'correct'
-                  : 'incorrect'
-                : ''
-            }`}
-            onClick={() => handleSelect(option)}
-            disabled={showFeedback}
-          >
-            <span className="origin-flag">{getCountryFlag(option.origin)}</span>
-            <span className="origin-name">{option.origin}</span>
-          </button>
-        ))}
+        {question.options.map(option => {
+          const state = !showFeedback ? '' : option.isCorrect ? 'correct' : lastAnswer?.answer === option.origin ? 'incorrect' : '';
+          return (
+            <button key={option.origin} className={`answer origin-btn ${state}`}
+              onClick={() => handleSelect(option)} disabled={showFeedback}>
+              <span className="origin-flag" aria-hidden="true">{flags[option.origin] || '🌍'}</span>
+              <span className="origin-name">{option.origin}</span>
+              {state === 'correct' && <Check aria-label="Correct answer" />}
+              {state === 'incorrect' && <X aria-label="Your answer" />}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
-}
-
-// Helper to get country flag emoji
-function getCountryFlag(country) {
-  const flags = {
-    'Spain': '🇪🇸',
-    'France': '🇫🇷',
-    'Italy': '🇮🇹',
-    'Germany': '🇩🇪',
-    'Austria': '🇦🇹',
-    'USA': '🇺🇸',
-    'Chile': '🇨🇱',
-    'Argentina': '🇦🇷',
-    'Portugal': '🇵🇹',
-    'Australia': '🇦🇺',
-    'New Zealand': '🇳🇿',
-    'South Africa': '🇿🇦',
-    'Croatia': '🇭🇷',
-    'Various': '🌍'
-  };
-  return flags[country] || '🍷';
 }

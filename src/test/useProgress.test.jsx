@@ -186,6 +186,41 @@ describe('useProgress quiz settings migration', () => {
     expect(importResult).toBe(false)
   })
 
+  it('keeps a session playable without overwriting a profile that could not be read', async () => {
+    vi.useFakeTimers()
+    const previous = JSON.stringify({ settings: { darkMode: true } })
+    localStorage.setItem('wineQuizProgress', previous)
+    const read = vi.spyOn(localStorage, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+    const { result } = renderHook(() => useProgress())
+    expect(result.current.saveFailed).toBe(true)
+    act(() => result.current.recordQuizAnswer({ mode: 'category-match', isCorrect: true }))
+    expect(result.current.progress.stats.totalQuestions).toBe(1)
+    read.mockRestore()
+    act(() => result.current.markWineStudyStatus('Cava', 'known'))
+    await act(async () => vi.runOnlyPendingTimersAsync())
+    expect(localStorage.getItem('wineQuizProgress')).toBe(previous)
+  })
+
+  it('preserves the last save when storage fills up and resumes saving when space is available', async () => {
+    vi.useFakeTimers()
+    const previous = JSON.stringify({ settings: { darkMode: true } })
+    localStorage.setItem('wineQuizProgress', previous)
+    const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('full') })
+    const { result } = renderHook(() => useProgress())
+    act(() => result.current.markWineStudyStatus('Cava', 'known'))
+    await act(async () => vi.runOnlyPendingTimersAsync())
+    expect(result.current.saveFailed).toBe(true)
+    expect(() => result.current.importProgress('{"settings":{"darkMode":false}}')).toThrow('full')
+    expect(() => result.current.resetProgress()).toThrow('full')
+    expect(localStorage.getItem('wineQuizProgress')).toBe(previous)
+    expect(result.current.progress.settings.darkMode).toBe(true)
+    write.mockRestore()
+    act(() => result.current.toggleDarkMode())
+    await act(async () => vi.runOnlyPendingTimersAsync())
+    expect(result.current.saveFailed).toBe(false)
+    expect(JSON.parse(localStorage.getItem('wineQuizProgress')).wineProgress.Cava.studyStatus).toBe('known')
+  })
+
   it('normalizes malformed nested records and bounded settings on import', () => {
     const { result } = renderHook(() => useProgress())
 
@@ -435,5 +470,30 @@ describe('useProgress quiz settings migration', () => {
     expect(createObjectURL).toHaveBeenCalledOnce()
     expect(click).toHaveBeenCalledOnce()
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:test-progress')
+  })
+})
+
+describe('Daily score', () => {
+  it('preserves the first score on replay, import and reload, and rotates on a new day', async () => {
+    const { result, unmount } = renderHook(() => useProgress())
+    function complete(sessionId, date, score) {
+      act(() => result.current.completeQuiz({
+        sessionId, completedAt: date + 'T18:00:00', kind: 'daily', dailyDate: date, score, total: 5,
+      }))
+    }
+    complete('one', '2026-12-31', 0)
+    complete('two', '2026-12-31', 5)
+    const saved = result.current.progress
+    expect(saved.stats.lastDaily).toEqual({ date: '2026-12-31', score: 0, total: 5 })
+    expect(saved.stats.totalQuizzes).toBe(2)
+    expect(saved.streakData.currentStreak).toBe(1)
+    complete('three', '2027-01-01', 4)
+    expect(result.current.progress.stats.lastDaily).toEqual({ date: '2027-01-01', score: 4, total: 5 })
+    expect(result.current.progress.streakData.currentStreak).toBe(2)
+    act(() => result.current.importProgress(JSON.stringify(saved)))
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('wineQuizProgress'))?.stats.lastDaily)
+      .toEqual(saved.stats.lastDaily))
+    unmount()
+    expect(renderHook(() => useProgress()).result.current.progress.stats.lastDaily).toEqual(saved.stats.lastDaily)
   })
 })
