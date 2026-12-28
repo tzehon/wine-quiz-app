@@ -34,11 +34,15 @@ npm run preview
 
 ## Verification
 
-- Run `npm run lint`, `npm test`, and `npm run build` after code changes.
+- Run `npm run lint`, `npm test`, and `npm run build` after completing changes.
 - Run `npm run test:coverage` when changing tested behavior or expanding the coverage scope.
 - For UI changes, manually exercise the affected flow at desktop and mobile widths, including its empty, error, and feedback states where relevant.
 - For progress or quiz changes, verify a complete quiz, results, progress persistence after reload, and export/import compatibility.
 - Report any pre-existing validation failures separately from regressions introduced by the change.
+
+## Automatic push to main
+
+Unless the user requests otherwise, once all required checks pass, commit only the requested changes and push directly to `main` with `git push origin HEAD:main` without asking for confirmation. Verify that the outgoing commits contain only the intended work. Never force-push. If checks fail or Git rejects the push, report the blocker.
 
 ## Release impact
 
