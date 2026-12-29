@@ -9,21 +9,32 @@ function hasText(value) {
 }
 
 function validWine(wine) {
-  if (!hasText(wine?.name) || !hasText(wine.origin)) return false;
+  if (!hasText(wine?.name) || !hasText(wine.origin) || !originCountries(wine).length) return false;
   // Earlier cached entries only contained a name and an origin.
   if (wine.kind === undefined && !wine.example && !wine.askRegion && !wine.description) return true;
   return ['grape', 'wine', 'blend', 'style'].includes(wine.kind) &&
+    (wine.variety === undefined || hasText(wine.variety)) &&
     hasText(wine.description) && hasText(wine.example?.region) && hasText(wine.example?.country) &&
     (wine.askRegion === undefined || typeof wine.askRegion === 'boolean');
 }
 
+function distinctLabels(items, field) {
+  const labels = items.map(item => item[field].trim().normalize().toLowerCase());
+  return new Set(labels).size === labels.length;
+}
+
 function validCatalog(catalog) {
-  return Array.isArray(catalog?.styles) && catalog.styles.length > 0 &&
-    catalog.styles.every(style =>
-      typeof style?.id === 'string' && typeof style.name === 'string' &&
-      typeof style.description === 'string' && Array.isArray(style.wines) &&
-      style.wines.every(validWine)
-    );
+  const styles = catalog?.styles;
+  if (!Array.isArray(styles) || !styles.length) return false;
+  if (!styles.every(style =>
+    hasText(style?.id) && hasText(style.name) && hasText(style.description) &&
+    Array.isArray(style.wines) && style.wines.length && style.wines.every(validWine)
+  )) return false;
+
+  // Duplicate labels can put two indistinguishable choices on opposite
+  // sides of the answer key. Keep the last usable library in that case.
+  return distinctLabels(styles, 'id') && distinctLabels(styles, 'name') &&
+    distinctLabels(styles, 'description') && distinctLabels(styles.flatMap(style => style.wines), 'name');
 }
 
 function readCache(key) {

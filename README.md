@@ -42,7 +42,7 @@ An interactive React web application for learning wine categories and varietals 
 
 ### Settings
 - Dark mode support
-- Adjustable difficulty (3/4/5 options per question)
+- Adjustable difficulty with 3, 4 or 5 choices in Category Match, Description Match, Origin Match and style reviews. Quick Fire always has two choices and Odd One Out has four. Wine Selection shows up to eight wines.
 - Enable/disable specific quiz modes
 - Configurable questions per session (5/10/15/20)
 - Reset progress with confirmation
@@ -144,6 +144,8 @@ wine-quiz-app/
 
 ## Wine Categories Included
 
+The [quiz answer key](docs/quiz-answer-key.tsv) lists the style and exact Origin Match question and answer for each wine. The tests compare generated questions with this table. When changing a fact, verify the source and update the corresponding row.
+
 The guide uses one representative example per name so quizzes have a consistent answer. Grapes can produce many styles. For example, the Pinot Gris card focuses on a crisp Veneto Pinot Grigio, and the Chardonnay card covers a richer Burgundy style. See the [catalog notes and source records](docs/wine-facts.md) for the geographic and style checks.
 
 - **Sparkling** includes Cava, Champagne, Lambrusco and Prosecco.
@@ -158,7 +160,7 @@ The guide uses one representative example per name so quizzes have a consistent 
 
 ## Updating Wine Data
 
-Edit the JSON files in `/public/data/` to add or modify wines. Each wine has a `kind` of `grape`, `wine`, `blend` or `style`. Set `origin` to its historical home and `example` to a region and country that illustrate the chosen style. If a single country of origin would be misleading, give the broader area in `origin` and set `askRegion` to `true`. The quiz then names the region and accepts its country.
+Edit the JSON files in `/public/data/` to add or modify wines. Each wine has a `kind` of `grape`, `wine`, `blend` or `style`. Set `origin` to its historical home and `example` to a region and country that illustrate the chosen style. For a grape name shared by several varieties, use `variety` to identify the one being tested. If a single country of origin would be misleading, give the broader area in `origin` and set `askRegion` to `true`. The quiz then names the region and accepts its country.
 
 ```json
 {

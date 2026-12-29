@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { generateQuizQuestions } from '../quiz/generateQuizQuestions'
 import { App } from '../components/App'
 import { QuizEngine } from '../components/QuizEngine'
 import { QuizResults } from '../components/QuizResults'
@@ -14,6 +15,7 @@ const expectedCountry = wine => wine.askRegion ? wine.example.country : wine.ori
 const readProgress = () => JSON.parse(localStorage.getItem('wineQuizProgress'))
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -73,7 +75,7 @@ describe('Practice sessions', () => {
     await user.click(button(/Study list/))
     await user.click(button('Quiz this wine'))
     expect(screen.getByText(missed.name)).toBeInTheDocument()
-    expect(screen.getByText('Which style fits this example?')).toBeInTheDocument()
+    expect(screen.getByText('Which style does the guide list for this example?')).toBeInTheDocument()
   }, 15000)
 
   it('retries style descriptions with fresh choices and no answer revealed in advance', async () => {
@@ -112,5 +114,62 @@ describe('Practice sessions', () => {
     await user.click(button(/Add to study list · Merlot/))
     expect(onMarkStudyStatus).toHaveBeenCalledWith('Merlot', 'needs-study')
     expect(screen.getAllByRole('button', { name: /study list/i })).toHaveLength(2)
+  })
+
+  it('carries the corrected answers and original context into review for all six modes', () => {
+    vi.useFakeTimers()
+    const question = (mode, ...selectedCategories) => generateQuizQuestions({
+      selectedModes: [mode], selectedCategories, wineData, questionCount: 1, rng: () => 0,
+    })[0]
+    const questions = [
+      question('quick-fire', 'light-red'),
+      question('wine-selection', 'sparkling'),
+      question('odd-one-out', 'sparkling', 'rose'),
+      question('origin-match', 'rose'),
+      question('category-match', 'light-white'),
+      question('description-match', 'dessert'),
+    ]
+    const onComplete = vi.fn()
+    const onAnswer = vi.fn()
+    const { container, rerender } = render(
+      <QuizEngine sessionKind="retry" retryQuestions={questions} onAnswer={onAnswer} onComplete={onComplete} />,
+    )
+    const next = () => fireEvent.click(container.querySelector('.next-btn'))
+    const choose = label => fireEvent.click(screen.getByText(label, { selector: '.answer span' }))
+    act(() => vi.advanceTimersByTime(10_000))
+    next()
+    fireEvent.click(screen.getByLabelText('Cava'))
+    const wrongPick = questions[1].options.find(o => !o.isCorrect).name
+    fireEvent.click(screen.getByLabelText(wrongPick))
+    fireEvent.click(screen.getByText('Submit (2 selected)'))
+    const feedback = container.querySelector('.feedback-panel [role=status]')
+    expect(feedback).toHaveTextContent('You missed')
+    expect(feedback).toHaveTextContent(`Remove ${wrongPick}.`)
+    next()
+    choose(questions[2].options.find(o => !o.isOdd).name)
+    next()
+    choose(questions[3].options.find(o => !o.isCorrect).origin)
+    next()
+    for (const q of questions.slice(4)) {
+      choose(q.options.find(o => !o.isCorrect).name)
+      next()
+    }
+    expect(onAnswer).toHaveBeenCalledTimes(6)
+    const [results] = onComplete.mock.calls[0]
+    expect(results.score).toBe(0)
+    rerender(<QuizResults results={results} sessionKind="retry" />)
+    const cards = container.querySelectorAll('article')
+    expect(cards).toHaveLength(6)
+    expect(cards[0]).toHaveTextContent('Your answer · Out of time')
+    expect(cards[0]).toHaveTextContent('False. Gamay is listed under Light-Bodied Red Wine.')
+    expect(cards[1]).toHaveTextContent('The matches are')
+    for (const name of ['Champagne', 'Cava', 'Lambrusco', 'Prosecco']) expect(cards[1]).toHaveTextContent(name)
+    for (const option of questions[2].options) expect(cards[2]).toHaveTextContent(option.name)
+    expect(cards[2]).toHaveTextContent('Rosé is the odd one out')
+    expect(cards[3]).toHaveTextContent('Which country is home to Provence?')
+    expect(cards[3]).toHaveTextContent('Provence is in France.')
+    expect(cards[4]).toHaveTextContent('Rías Baixas, Spain')
+    expect(cards[4]).toHaveTextContent('Albariño is listed under Light-Bodied White Wine.')
+    expect(cards[5]).toHaveTextContent('This describes Sweet or Fortified Wine.')
   })
 })

@@ -20,7 +20,7 @@ export function CategoryMatch({ question, onAnswer, showFeedback, lastAnswer }) 
   return (
     <div className="quiz-mode category-match">
       <div className="question-prompt">
-        <h2>Which style fits this example?</h2>
+        <h2>Which style does the guide list for this example?</h2>
         <div className="wine-name">
           {wine.name}
           <SpeakButton text={wine.name} />

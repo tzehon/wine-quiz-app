@@ -2,9 +2,9 @@ import { useState, useRef } from 'react';
 import { QUIZ_MODES, QUIZ_QUESTION_COUNTS } from '../quiz/quizModes';
 
 const difficultyOptions = [
-  { id: 'easy', name: 'Easy', description: '3 options per question' },
-  { id: 'medium', name: 'Medium', description: '4 options per question' },
-  { id: 'hard', name: 'Hard', description: '5 options per question' }
+  { id: 'easy', name: 'Easy', description: '3 choices' },
+  { id: 'medium', name: 'Medium', description: '4 choices' },
+  { id: 'hard', name: 'Hard', description: '5 choices' }
 ];
 
 export function Settings({
@@ -131,6 +131,7 @@ export function Settings({
 
       <section className="settings-section">
         <h2>Difficulty</h2>
+        <p className="section-description">Applies to Category Match, Description Match, Origin Match and style reviews.</p>
         <div className="difficulty-options">
           {difficultyOptions.map(option => (
             <button

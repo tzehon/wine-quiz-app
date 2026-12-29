@@ -6,6 +6,8 @@ Each name has one quiz category so that the same example works across all six mo
 
 ## What the quiz tests
 
+The [answer key](quiz-answer-key.tsv) lists all 55 entries alphabetically. Use the **Quiz style** column for Category Match, Wine Selection, Quick Fire and style reviews. In Odd One Out, three entries share a style and one differs. Description Match uses the nine style descriptions. Read the **Origin Match question** alongside its country answer to see which place the quiz asks about.
+
 - For a grape, Origin Match normally asks for the country of origin. For a wine or blend, it asks about the place behind the name or tradition.
 - When the history is disputed, spans borders or refers to a worldwide style, the question names a specific region. The answer is the country containing that region. For example, Provence is in France, and winemakers produce rosé all over the world.
 - The light red example is classic Valpolicella. Ripasso and Amarone can have much more body. The Zinfandel example is a ripe California red. The guide also distinguishes red Bordeaux blends from white ones.

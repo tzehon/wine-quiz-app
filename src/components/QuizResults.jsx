@@ -1,11 +1,27 @@
 import { Bookmark, BookmarkCheck, Home, RotateCcw, Trophy } from 'lucide-react';
+import { answerLabel } from '../quiz/answers';
 import { QUIZ_MODES_BY_ID } from '../quiz/quizModes';
+import { exampleLocation, originQuestion } from '../quiz/wineFacts';
 
-function answerLabel({ answer, question }) {
-  if (answer === null) return 'Out of time';
-  if (typeof answer === 'boolean') return answer ? 'Yes' : 'No';
-  if (Array.isArray(answer)) return answer.join(', ');
-  return question.options?.find(option => option.id === answer)?.name ?? answer;
+function ReviewQuestion({ question }) {
+  const { mode, wine, options } = question;
+  if (mode === 'quick-fire') return <h3>True or false? {question.statement}</h3>;
+  if (mode === 'odd-one-out') {
+    return (
+      <>
+        <h3>Which wine doesn't belong?</h3>
+        <p className="review-context">{options.map(option => option.name).join(' · ')}</p>
+      </>
+    );
+  }
+  const context = mode === 'origin-match' ? originQuestion(wine)
+    : mode === 'category-match' ? exampleLocation(wine) : null;
+  return (
+    <>
+      <h3>{wine?.name || question.description || question.oddWine || question.style?.name}</h3>
+      {context && <p className="review-context">{context}</p>}
+    </>
+  );
 }
 
 function StudyLinks({ question, answer, wineProgress, onMarkStudyStatus, isReadOnly }) {
@@ -76,9 +92,8 @@ export function QuizResults({
           {missed.map(({ question, details, answer }) => (
             <article key={question.id} className="review-item">
               <span className="eyebrow">{QUIZ_MODES_BY_ID[question.mode]?.name}</span>
-              <h3>{question.statement || question.wine?.name || question.description ||
-                question.oddWine || question.style?.name}</h3>
-              {answer !== undefined && <p className="your-answer">Your answer · {answerLabel({ question, answer })}</p>}
+              <ReviewQuestion question={question} />
+              {answer !== undefined && <p className="your-answer">Your answer · {answerLabel(question, answer)}</p>}
               {details?.explanation && <p>{details.explanation}</p>}
               {onMarkStudyStatus && (
                 <StudyLinks answer={answer} question={question} wineProgress={wineProgress}

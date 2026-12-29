@@ -523,7 +523,7 @@ h3 { font-size: 1.05rem; letter-spacing: -.015em; }
 .hint-btn { gap: 6px; font-size: .89rem; color: var(--gold); }
 .hint-btn .lucide { width: 17px; }
 .hint-text { max-width: 520px; margin-inline: auto; font-size: .92rem; color: var(--muted); }
-.options-grid, .checkbox-grid, .wine-cards, .origin-options, .yes-no-buttons {
+.options-grid, .checkbox-grid, .wine-cards, .origin-options, .truth-options {
   display: grid;
   margin-top: 20px;
   gap: 12px;
@@ -568,8 +568,8 @@ input[type=checkbox] { margin: 0; height: 19px; width: 19px; accent-color: var(-
 .submit-btn, .next-btn { width: 100%; margin-top: 20px; }
 .timer-container { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .timer-text { min-width: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.yes-no-buttons { margin-top: 36px; }
-.yes-no-buttons button { font-size: 1.15rem; }
+.truth-options { margin-top: 36px; }
+.truth-options button { font-size: 1.15rem; gap: 6px; padding-inline: 10px; }
 .correct, .wine-card-wrapper.correct .wine-card { color: var(--green); border-color: var(--green); background: var(--green-bg); }
 .incorrect, .wine-card-wrapper.incorrect .wine-card { color: var(--red); border-color: var(--red); background: var(--red-bg); }
 .feedback-panel { margin-top: 22px; padding: 20px; border-radius: 14px; text-align: left; }
@@ -608,6 +608,7 @@ dialog p { color: var(--muted); }
 .review-section > h2 { font: 550 1.6rem var(--serif); }
 .review-item { margin-top: 14px; padding: 20px 24px; }
 .review-item h3 { margin: 8px 0; }
+.review-context { margin-bottom: 8px; color: var(--muted); }
 .save-wine { margin: 6px 16px 0 0; text-align: left; }
 .your-answer { color: var(--red); font-size: .9rem; margin-bottom: 6px; }
 

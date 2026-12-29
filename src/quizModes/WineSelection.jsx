@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { SpeakButton } from '../components/SpeakButton';
+import { gradeSelection } from '../quiz/answers';
 import { Hint } from './Hint';
 
 export function WineSelection({ question, onAnswer, showFeedback }) {
@@ -14,17 +15,10 @@ export function WineSelection({ question, onAnswer, showFeedback }) {
   };
 
   const handleSubmit = () => {
-    const picks = Array.from(selected);
-    const missed = question.correctWines.filter(wine => !selected.has(wine));
-    const wrongPicks = picks.filter(wine => !question.correctWines.includes(wine));
-    const isCorrect = !missed.length && !wrongPicks.length;
-    const corrections = [];
-    if (missed.length) corrections.push(`You missed ${missed.join(', ')}.`);
-    if (wrongPicks.length) corrections.push(`Remove ${wrongPicks.join(', ')}.`);
-
-    onAnswer(picks, isCorrect, {
+    const { isCorrect, explanation } = gradeSelection(question.correctWines, selected);
+    onAnswer([...selected], isCorrect, {
       categoryId: question.style.id,
-      explanation: isCorrect ? 'You found all the matching wines.' : corrections.join(' '),
+      explanation,
       note: question.hint
     });
   };
@@ -32,7 +26,7 @@ export function WineSelection({ question, onAnswer, showFeedback }) {
   return (
     <div className="quiz-mode wine-selection">
       <div className="question-prompt">
-        <h2>Select {question.correctCount} {question.correctCount === 1 ? 'wine' : 'wines'} in this category</h2>
+        <h2>Select {question.correctCount} {question.correctCount === 1 ? 'wine' : 'wines'} this guide lists under</h2>
         <div className="category-badge">
           <span className="category-dot" style={{ background: question.style.color }} />
           {question.style.name}

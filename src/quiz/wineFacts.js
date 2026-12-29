@@ -10,7 +10,9 @@ export function originCountries(wine) {
 
 export function originQuestion(wine) {
   if (wine.askRegion) return `Which country is home to ${wine.example.region}?`;
-  if (wine.kind === 'grape') return 'Where did this grape originate?';
+  if (wine.kind === 'grape') {
+    return wine.variety ? `Where did the ${wine.variety} grape originate?` : 'Where did this grape originate?';
+  }
   if (wine.kind === 'blend') return 'Where does this blend have its roots?';
   if (wine.kind === 'wine') return 'Which country is this wine from?';
   return 'Which origin does the guide list?';
@@ -19,7 +21,7 @@ export function originQuestion(wine) {
 export function originExplanation(wine, countries) {
   const answer = countries.join(' and ');
   if (wine.askRegion) return `${wine.example.region} is in ${answer}.`;
-  if (wine.kind === 'grape') return `The ${wine.name} grape originated in ${answer}.`;
+  if (wine.kind === 'grape') return `The ${wine.variety || wine.name} grape originated in ${answer}.`;
   if (wine.kind === 'blend') return `${wine.name} has its roots in ${answer}.`;
   if (wine.kind === 'wine') return `${wine.name} comes from ${answer}.`;
   if (wine.origin === 'Various') return `${wine.name} is made in many countries.`;

@@ -55,6 +55,22 @@ describe('Wine library', () => {
     expect(JSON.parse(localStorage.getItem('wineDataCache'))).toEqual(wineData)
   })
 
+  it.each([
+    ['a duplicate wine', ([first, second]) => { second.wines[0].name = first.wines[0].name.toLowerCase() }],
+    ['two identically named choices', ([first, second]) => { second.name = first.name }],
+    ['one clue with two answers', ([first, second]) => { second.description = first.description }],
+    ['a missing origin', ([first]) => { first.wines[0].origin = ' / ' }],
+  ])('preserves the valid answer key when a refresh contains %s', async (_, damage) => {
+    localStorage.setItem('wineDataCache', JSON.stringify(wineData))
+    const broken = structuredClone(wineData)
+    damage(broken.styles)
+    mockData(broken)
+    const { result } = renderHook(useWineData)
+    await waitFor(() => expect(result.current.error).toBeTruthy())
+    expect(result.current.wineData).toEqual(wineData)
+    expect(JSON.parse(localStorage.getItem('wineDataCache'))).toEqual(wineData)
+  })
+
   it('keeps the legacy library if a regional question has no country, then updates on retry', async () => {
     const legacy = {
       styles: wineData.styles.map(style => ({
