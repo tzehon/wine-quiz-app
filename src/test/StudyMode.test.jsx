@@ -56,6 +56,27 @@ describe('Study mode', () => {
     expect(button(/Sparkling Wine/)).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('shows the matching place and distinguishes a grape’s origin from its regional example', async () => {
+    const user = userEvent.setup()
+    render(<Study />)
+    await user.type(screen.getByRole('textbox'), 'argentina')
+    const row = button(/Malbec/)
+    expect(row).toHaveTextContent('Mendoza, Argentina')
+    await user.click(row)
+    const card = within(screen.getByRole('dialog', { name: 'Malbec' }))
+    expect(card.getByText('Grape origin').nextElementSibling).toHaveTextContent('France')
+    expect(card.getByText('Example').nextElementSibling).toHaveTextContent('Mendoza, Argentina')
+    expect(card.getByText(/Known as Côt/)).toBeVisible()
+    const summary = card.getByText('About this style')
+    await user.click(summary)
+    expect(card.getByText(wineData.styles.find(style => style.id === 'full-red').description)).toBeVisible()
+    const details = card.getByRole('region', { name: 'Wine details' })
+    details.scrollTop = 160
+    await user.click(button('Previous'))
+    expect(details.scrollTop).toBe(0)
+    expect(card.getByText('About this style').parentElement).not.toHaveAttribute('open')
+  })
+
   it('builds a study list from a style and offers practice for the marked wines', async () => {
     const user = userEvent.setup()
     const onReview = vi.fn()

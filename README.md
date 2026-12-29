@@ -18,7 +18,7 @@ An interactive React web application for learning wine categories and varietals 
 - **Quick Fire**: Rapid true/false questions with 10-second timer
 - **Description Match**: Match style descriptions to categories
 - **Odd One Out**: Find the wine that doesn't belong among 4 options
-- **Origin Match**: Match wines to their country/region of origin
+- **Origin Match** asks about the home country of a grape, wine or blend. For a disputed origin or a global style, it asks which country contains a specific region.
 
 ### Audio Pronunciation
 - Tap a speaker in Study or a quiz to hear the wine name. Each short [synthetic clip](public/audio/credits.txt) loads on demand.
@@ -35,8 +35,8 @@ An interactive React web application for learning wine categories and varietals 
 
 ### Study Mode
 - Browse all wines organized by category
-- View pronunciation, origin, and style descriptions
-- Search wines, origins and styles without typing accents
+- Compare the historic origin with a representative growing region and read individual tasting notes. Expand **About this style** to study the category.
+- Search wines, origins, regions and styles without typing accents
 - Mark wines as "known" or "need to study" and move through the matching wines with Previous and Next
 - Start a style review from the study list or any filtered set of wines
 
@@ -144,37 +144,41 @@ wine-quiz-app/
 
 ## Wine Categories Included
 
-- **Sparkling**: Cava, Champagne, Lambrusco, Prosecco
-- **Light-Bodied White**: Albariño, Grüner Veltliner, Muscadet, Pinot Gris, Sauvignon Blanc, Soave, Vermentino
-- **Full-Bodied White**: Chardonnay, Marsanne Blend, Sémillon, Viognier
-- **Aromatic White**: Chenin Blanc, Gewürztraminer, Muscat Blanc, Riesling, Torrontés
-- **Rosé**: Rosé
-- **Light-Bodied Red**: Gamay, Pinot Noir
-- **Medium-Bodied Red**: Barbera, Cabernet Franc, Carignan, Carménère, Grenache, Mencía, Merlot, Montepulciano, Negroamaro, Rhône/GSM Blend, Sangiovese, Valpolicella Blend, Zinfandel
-- **Full-Bodied Red**: Aglianico, Bordeaux Blend, Cabernet Sauvignon, Malbec, Mourvèdre, Nebbiolo, Nero d'Avola, Petit Verdot, Petite Sirah, Pinotage, Syrah, Tempranillo, Touriga Nacional
-- **Dessert**: Madeira, Marsala, Port, Sauternes, Sherry, Vin Santo
+The guide uses one representative example per name so quizzes have a consistent answer. Grapes can produce many styles. For example, the Pinot Gris card focuses on a crisp Veneto Pinot Grigio, and the Chardonnay card covers a richer Burgundy style. See the [catalog notes and source records](docs/wine-facts.md) for the geographic and style checks.
+
+- **Sparkling** includes Cava, Champagne, Lambrusco and Prosecco.
+- **Light-Bodied White** includes Albariño, Grüner Veltliner, Muscadet, Pinot Gris, Sauvignon Blanc, Soave and Vermentino.
+- **Full-Bodied White** includes Chardonnay, Marsanne Blend, Sémillon and Viognier.
+- **Aromatic White** includes Chenin Blanc, Gewürztraminer, Muscat Blanc, Riesling and Torrontés.
+- **Rosé** uses a dry Provençal example of this worldwide style.
+- **Light-Bodied Red** includes Gamay, Pinot Noir and Valpolicella Blend.
+- **Medium-Bodied Red** includes Barbera, Cabernet Franc, Carignan, Carménère, Grenache, Mencía, Merlot, Montepulciano, Negroamaro, Rhône/GSM Blend and Sangiovese.
+- **Full-Bodied Red** includes Aglianico, Bordeaux Blend, Cabernet Sauvignon, Malbec, Mourvèdre, Nebbiolo, Nero d'Avola, Petit Verdot, Petite Sirah, Pinotage, Syrah, Tempranillo, Touriga Nacional and Zinfandel.
+- **Sweet or Fortified** includes Madeira, Marsala, Port, Sauternes, Sherry and Vin Santo. The saved category ID remains `dessert`.
 
 ## Updating Wine Data
 
-Edit the JSON files in `/public/data/` to add or modify wines:
+Edit the JSON files in `/public/data/` to add or modify wines. Each wine has a `kind` of `grape`, `wine`, `blend` or `style`. Set `origin` to its historical home and `example` to a region and country that illustrate the chosen style. If a single country of origin would be misleading, give the broader area in `origin` and set `askRegion` to `true`. The quiz then names the region and accepts its country.
 
 ```json
-// wines.json - Add a new wine to a category
 {
-  "id": "light-white",
-  "name": "Light-Bodied White Wine",
-  "wines": [
-    { "name": "New Wine", "origin": "Country" }
-  ]
+  "name": "Malbec",
+  "kind": "grape",
+  "origin": "France",
+  "example": { "region": "Mendoza", "country": "Argentina" },
+  "description": "Malbec has deep roots in Cahors. In Mendoza it often shows plum and violet notes."
 }
+```
 
-// pronunciations.json - Add pronunciation
+Add the corresponding guide to `pronunciations.json`.
+
+```json
 {
   "pronunciations": {
-    "New Wine": {
-      "simple": "NEW WINE",
-      "lang": "en-US",
-      "audio": "new-wine.mp3"
+    "Malbec": {
+      "simple": "mahl-BEK",
+      "lang": "fr-FR",
+      "audio": "malbec.mp3"
     }
   }
 }

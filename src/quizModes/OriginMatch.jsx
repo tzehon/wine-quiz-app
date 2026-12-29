@@ -1,11 +1,12 @@
 import { Check, X } from 'lucide-react';
 import { SpeakButton } from '../components/SpeakButton';
 import { Hint } from './Hint';
+import { originExplanation, originQuestion } from '../quiz/wineFacts';
 
 const flags = {
   Spain: '🇪🇸', France: '🇫🇷', Italy: '🇮🇹', Germany: '🇩🇪', Austria: '🇦🇹',
   USA: '🇺🇸', Chile: '🇨🇱', Argentina: '🇦🇷', Portugal: '🇵🇹', Australia: '🇦🇺',
-  'New Zealand': '🇳🇿', 'South Africa': '🇿🇦', Croatia: '🇭🇷'
+  'New Zealand': '🇳🇿', 'South Africa': '🇿🇦', Croatia: '🇭🇷', Greece: '🇬🇷'
 };
 
 export function OriginMatch({ question, onAnswer, showFeedback, lastAnswer }) {
@@ -13,22 +14,20 @@ export function OriginMatch({ question, onAnswer, showFeedback, lastAnswer }) {
     onAnswer(option.origin, question.correctOrigins.includes(option.origin), {
       wineName: question.wine.name,
       categoryId: question.wine.styleId,
-      explanation: question.wine.origin === 'Various'
-        ? `${question.wine.name} is made in many countries.`
-        : `${question.wine.name} is associated with ${question.correctOrigins.join(' and ')}.`,
-      note: question.hint
+      explanation: originExplanation(question.wine, question.correctOrigins),
+      note: question.wine.description || question.hint
     });
   };
 
   return (
     <div className="quiz-mode origin-match">
       <div className="question-prompt">
-        <h2>Where does this wine originate?</h2>
+        <h2>{originQuestion(question.wine)}</h2>
         <div className="wine-name">
           {question.wine.name}
           <SpeakButton text={question.wine.name} />
         </div>
-        {question.correctOrigins.length > 1 && <p>Choose any one of its origins.</p>}
+        {question.correctOrigins.length > 1 && <p>Choose any one of the listed countries.</p>}
       </div>
       {!showFeedback && <Hint>{question.hint}</Hint>}
       <div className="origin-options">

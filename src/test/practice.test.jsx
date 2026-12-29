@@ -10,6 +10,7 @@ import { createDefaultProgress } from '../utils/progressSchema'
 
 const button = name => screen.getByRole('button', { name })
 const wines = wineData.styles.flatMap(style => style.wines)
+const expectedCountry = wine => wine.askRegion ? wine.example.country : wine.origin
 const readProgress = () => JSON.parse(localStorage.getItem('wineQuizProgress'))
 
 afterEach(() => {
@@ -28,15 +29,19 @@ describe('Practice sessions', () => {
     })))
     const { container } = render(<App />)
     await user.click(await screen.findByRole('button', { name: 'Start daily quiz' }))
-    let missed
+    let missed, missedPrompt
     for (let index = 0; index < 5; index++) {
       expect(screen.getByText(`${index + 1} / 5`)).toBeInTheDocument()
       const name = container.querySelector('.wine-name').textContent
       const wine = wines.find(wine => wine.name === name)
-      if (index === 0) missed = wine
-      const choice = [...container.querySelectorAll('.origin-btn')].find(
-        option => wine.origin.split('/').includes(option.querySelector('.origin-name').textContent) === (index !== 0),
-      )
+      if (index === 0) {
+        missed = wine
+        missedPrompt = container.querySelector('.question-prompt h2').textContent
+      }
+      const choice = [...container.querySelectorAll('.origin-btn')].find(option => {
+        const correct = option.querySelector('.origin-name').textContent === expectedCountry(wine)
+        return index === 0 ? !correct : correct
+      })
       await user.click(choice)
       expect(screen.getByRole('status')).toHaveTextContent(index === 0 ? 'Incorrect' : 'Correct!')
       await user.click(button(index === 4 ? 'See Results' : 'Next Question'))
@@ -47,9 +52,9 @@ describe('Practice sessions', () => {
     expect(button('On study list')).toHaveAttribute('aria-pressed', 'true')
     await user.click(button('Retry Mistakes'))
     expect(screen.getByText('1 / 1')).toBeInTheDocument()
-    expect(screen.getByText('Where does this wine originate?')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: missedPrompt })).toBeInTheDocument()
     expect(screen.getByText(missed.name)).toBeInTheDocument()
-    await user.click(button(missed.origin.split('/')[0]))
+    await user.click(button(expectedCountry(missed)))
     await user.click(button('See Results'))
     expect(screen.getByText('100%')).toBeInTheDocument()
     await user.click(button('Go Home'))
@@ -68,7 +73,7 @@ describe('Practice sessions', () => {
     await user.click(button(/Study list/))
     await user.click(button('Quiz this wine'))
     expect(screen.getByText(missed.name)).toBeInTheDocument()
-    expect(screen.getByText('What style is this wine?')).toBeInTheDocument()
+    expect(screen.getByText('Which style fits this example?')).toBeInTheDocument()
   }, 15000)
 
   it('retries style descriptions with fresh choices and no answer revealed in advance', async () => {

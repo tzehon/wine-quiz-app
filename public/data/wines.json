@@ -1,132 +1,637 @@
 {
   "version": "1.0",
-  "lastUpdated": "2024-12-15",
+  "lastUpdated": "2026-12-29",
   "styles": [
     {
       "id": "sparkling",
       "name": "Sparkling Wine",
       "color": "#F7E7CE",
-      "description": "Carbonated by yeast fermenting in an airtight container. Two main methods: traditional method and tank method.",
+      "description": "Dissolved carbon dioxide creates bubbles in the glass. Many producers capture the gas from a second fermentation in a sealed bottle or tank.",
       "wines": [
-        { "name": "Cava", "origin": "Spain" },
-        { "name": "Champagne", "origin": "France" },
-        { "name": "Lambrusco", "origin": "Italy" },
-        { "name": "Prosecco", "origin": "Italy" }
+        {
+          "name": "Cava",
+          "kind": "wine",
+          "origin": "Spain",
+          "example": {
+            "region": "Penedès",
+            "country": "Spain"
+          },
+          "description": "Cava gets its bubbles from a second fermentation in the bottle. Most comes from Catalonia, though other parts of Spain also make it. Look for citrus, apple and, with age, toast."
+        },
+        {
+          "name": "Champagne",
+          "kind": "wine",
+          "origin": "France",
+          "example": {
+            "region": "Champagne",
+            "country": "France"
+          },
+          "description": "The name comes from the Champagne region. Chardonnay, Pinot Noir and Meunier are the main grapes. A second fermentation in the bottle and aging on the lees can give fine bubbles and a brioche aroma."
+        },
+        {
+          "name": "Lambrusco",
+          "kind": "wine",
+          "origin": "Italy",
+          "example": {
+            "region": "Emilia-Romagna",
+            "country": "Italy"
+          },
+          "description": "A family of grapes gives these often lightly sparkling reds and rosés their name. Expect lively acidity and cherry or berry flavors. Styles range from dry to sweet."
+        },
+        {
+          "name": "Prosecco",
+          "kind": "wine",
+          "origin": "Italy",
+          "example": {
+            "region": "Veneto",
+            "country": "Italy"
+          },
+          "description": "Glera is the main grape of this northeastern Italian wine. Most sparkling Prosecco gets its bubbles in a pressurized tank, preserving fresh pear, apple and peach aromas."
+        }
       ]
     },
     {
       "id": "light-white",
       "name": "Light-Bodied White Wine",
       "color": "#F5F5DC",
-      "description": "Known for dry and refreshingly tart flavor. Best enjoyed young when they have maximum acidity and bold fruit.",
+      "description": "These whites feel light on the palate. Bright acidity and notes of citrus or green apple often give them a crisp finish.",
       "wines": [
-        { "name": "Albariño", "origin": "Spain" },
-        { "name": "Grüner Veltliner", "origin": "Austria" },
-        { "name": "Muscadet", "origin": "France" },
-        { "name": "Pinot Gris", "origin": "France/Italy" },
-        { "name": "Sauvignon Blanc", "origin": "France" },
-        { "name": "Soave", "origin": "Italy" },
-        { "name": "Vermentino", "origin": "Italy" }
+        {
+          "name": "Albariño",
+          "kind": "grape",
+          "origin": "Northwestern Iberia",
+          "example": {
+            "region": "Rías Baixas",
+            "country": "Spain"
+          },
+          "askRegion": true,
+          "description": "Known as Alvarinho in Portugal, this grape has deep roots on both sides of the border. Coastal Galician examples often combine bright acidity, citrus and peach with a salty finish."
+        },
+        {
+          "name": "Grüner Veltliner",
+          "kind": "grape",
+          "origin": "Central Europe",
+          "example": {
+            "region": "Wachau",
+            "country": "Austria"
+          },
+          "askRegion": true,
+          "description": "Austria’s signature white grape often gives dry wines with pear, citrus and a hint of white pepper. Early-picked examples are crisp and light, while riper ones can be much richer."
+        },
+        {
+          "name": "Muscadet",
+          "kind": "wine",
+          "origin": "France",
+          "example": {
+            "region": "Pays Nantais",
+            "country": "France"
+          },
+          "description": "Growers near Nantes in the Loire Valley use the Melon de Bourgogne grape for this dry white. Aging on the lees can add texture to its crisp apple and citrus flavors."
+        },
+        {
+          "name": "Pinot Gris",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Veneto",
+            "country": "Italy"
+          },
+          "description": "Pinot Gris is a pink-skinned mutation of Pinot Noir. The light Italian style, called Pinot Grigio, often tastes of pear and citrus. Alsace versions can be richer and sometimes sweet."
+        },
+        {
+          "name": "Sauvignon Blanc",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Sancerre",
+            "country": "France"
+          },
+          "description": "Fresh acidity, citrus and green herbs are typical of this Loire Valley example. Marlborough in New Zealand is known for especially vivid passion fruit and gooseberry aromas."
+        },
+        {
+          "name": "Soave",
+          "kind": "wine",
+          "origin": "Italy",
+          "example": {
+            "region": "Veneto",
+            "country": "Italy"
+          },
+          "description": "Garganega is the main grape of this white from the hills and plains east of Verona. The still, dry style often tastes of peach and citrus with a subtle almond finish."
+        },
+        {
+          "name": "Vermentino",
+          "kind": "grape",
+          "origin": "Western Mediterranean",
+          "example": {
+            "region": "Sardinia",
+            "country": "Italy"
+          },
+          "askRegion": true,
+          "description": "This coastal white grape grows in Italy and southern France, where it is also called Rolle. Dry Sardinian examples often show lemon, herbs and a faintly bitter almond finish."
+        }
       ]
     },
     {
       "id": "full-white",
       "name": "Full-Bodied White Wine",
       "color": "#FFD700",
-      "description": "Known for rich, bold flavors. Often aged on lees or in oak barrels to add unctuous flavors of cream, vanilla, and butter.",
+      "description": "These whites have a broad, weighty texture. Aging on yeast lees can add richness, oak can lend vanilla, and malolactic fermentation can give a buttery note.",
       "wines": [
-        { "name": "Chardonnay", "origin": "France" },
-        { "name": "Marsanne Blend", "origin": "France" },
-        { "name": "Sémillon", "origin": "France" },
-        { "name": "Viognier", "origin": "France" }
+        {
+          "name": "Chardonnay",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Burgundy",
+            "country": "France"
+          },
+          "description": "Ripe, barrel-aged examples can be rich and creamy, with apple, toast and vanilla notes. The same grape also makes lean, citrusy Chablis and sparkling wines."
+        },
+        {
+          "name": "Marsanne Blend",
+          "kind": "blend",
+          "origin": "France",
+          "example": {
+            "region": "Northern Rhône",
+            "country": "France"
+          },
+          "description": "In white Hermitage, growers often blend Marsanne with Roussanne. Marsanne brings body and pear or melon flavors, with honey and nutty notes developing as the wine ages."
+        },
+        {
+          "name": "Sémillon",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Bordeaux",
+            "country": "France"
+          },
+          "description": "Ripe Sémillon adds a waxy texture and body to dry white Bordeaux blends. It also makes sweet Sauternes and lean, lemony dry wines in Australia’s Hunter Valley."
+        },
+        {
+          "name": "Viognier",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Condrieu",
+            "country": "France"
+          },
+          "description": "In the northern Rhône, this grape makes rich, often dry whites that smell of apricot, peach and flowers. A rounded texture can accompany the intense perfume."
+        }
       ]
     },
     {
       "id": "aromatic-white",
       "name": "Aromatic White Wine",
       "color": "#FFFACD",
-      "description": "Highly perfumed with sweet-fruit aromas but can range from dry to sweet. Ideal pairing partners with Asian and Indian cuisine.",
+      "description": "These whites stand out for pronounced aromas such as flowers, spice or ripe fruit. Even a wine that smells sweet can taste dry.",
       "wines": [
-        { "name": "Chenin Blanc", "origin": "France" },
-        { "name": "Gewürztraminer", "origin": "Germany/France" },
-        { "name": "Muscat Blanc", "origin": "France" },
-        { "name": "Riesling", "origin": "Germany" },
-        { "name": "Torrontés", "origin": "Argentina" }
+        {
+          "name": "Chenin Blanc",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Vouvray",
+            "country": "France"
+          },
+          "description": "Fragrant examples from the Loire Valley can smell of quince, apple and honey, with lively acidity on the palate. Vouvray can be dry, sweet or sparkling. South Africa also grows Chenin widely."
+        },
+        {
+          "name": "Gewürztraminer",
+          "kind": "grape",
+          "origin": "Central Europe",
+          "example": {
+            "region": "Alsace",
+            "country": "France"
+          },
+          "askRegion": true,
+          "description": "This aromatic member of the Traminer family often smells of lychee, rose petals and spice. Alsace versions can be dry or sweet and often have a rich texture."
+        },
+        {
+          "name": "Muscat Blanc",
+          "kind": "grape",
+          "origin": "Mediterranean",
+          "example": {
+            "region": "Samos",
+            "country": "Greece"
+          },
+          "askRegion": true,
+          "description": "Here the name means Muscat Blanc à Petits Grains. Its grape and orange blossom aromas come through in sweet wines from the Greek island of Samos and lightly sparkling Moscato d’Asti from Italy."
+        },
+        {
+          "name": "Riesling",
+          "kind": "grape",
+          "origin": "Germany",
+          "example": {
+            "region": "Mosel",
+            "country": "Germany"
+          },
+          "description": "Lime, apple and peach aromas often accompany high acidity. Mosel Riesling can be bone dry or intensely sweet, and many examples age well."
+        },
+        {
+          "name": "Torrontés",
+          "kind": "grape",
+          "origin": "Argentina",
+          "example": {
+            "region": "Salta",
+            "country": "Argentina"
+          },
+          "description": "Several grapes share this name. This example is Argentina’s Torrontés Riojano. In the high vineyards around Cafayate, it often smells of roses and citrus blossom yet tastes dry."
+        }
       ]
     },
     {
       "id": "rose",
       "name": "Rosé Wine",
       "color": "#FFB6C1",
-      "description": "Produced when red grape skins macerate in their juices briefly. Ranges from dry to sweet depending on the grape.",
+      "description": "Pink wines usually get their color from brief contact with dark grape skins or from direct pressing. They range from dry to sweet and can be still or sparkling.",
       "wines": [
-        { "name": "Rosé", "origin": "Various" }
+        {
+          "name": "Rosé",
+          "kind": "style",
+          "origin": "Worldwide",
+          "example": {
+            "region": "Provence",
+            "country": "France"
+          },
+          "askRegion": true,
+          "description": "Rosé is a style made in many countries. Provence is known for pale, dry examples with fresh acidity, red berry flavors and sometimes a hint of herbs."
+        }
       ]
     },
     {
       "id": "light-red",
       "name": "Light-Bodied Red Wine",
       "color": "#DC143C",
-      "description": "Translucent in color with moderately high acidity. Known for perfumed aromas best collected in a large globe-shaped glass.",
+      "description": "These reds feel light on the palate and often have gentle tannins, lively acidity and fresh red berry aromas. Some develop earthy notes as they age.",
       "wines": [
-        { "name": "Gamay", "origin": "France" },
-        { "name": "Pinot Noir", "origin": "France" }
+        {
+          "name": "Gamay",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Beaujolais",
+            "country": "France"
+          },
+          "description": "Often light and juicy, Gamay can taste of cherry and raspberry with a floral lift. Some of the Beaujolais crus make firmer, longer-lived wines."
+        },
+        {
+          "name": "Pinot Noir",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Burgundy",
+            "country": "France"
+          },
+          "description": "Thin skins often yield a relatively pale red with fine tannins, fresh acidity and cherry or raspberry flavors. Earthy and savory aromas can develop with age."
+        },
+        {
+          "name": "Valpolicella Blend",
+          "kind": "blend",
+          "origin": "Italy",
+          "example": {
+            "region": "Veneto",
+            "country": "Italy"
+          },
+          "description": "Classic Valpolicella is a fresh, cherry-scented red based on Corvina, often with Rondinella. Ripasso and Amarone della Valpolicella are richer styles from the same area."
+        }
       ]
     },
     {
       "id": "medium-red",
       "name": "Medium-Bodied Red Wine",
       "color": "#8B0000",
-      "description": "Often called 'food wines' for their excellent ability to pair with a wide range of food. Characterized by dominant red-fruit flavors.",
+      "description": "These reds have moderate weight, often with a balance of fruit, acidity and tannin. Flavors range from tart cherry and herbs to ripe plum and spice.",
       "wines": [
-        { "name": "Barbera", "origin": "Italy" },
-        { "name": "Cabernet Franc", "origin": "France" },
-        { "name": "Carignan", "origin": "France/Spain" },
-        { "name": "Carménère", "origin": "Chile" },
-        { "name": "Grenache", "origin": "Spain/France" },
-        { "name": "Mencía", "origin": "Spain" },
-        { "name": "Merlot", "origin": "France" },
-        { "name": "Montepulciano", "origin": "Italy" },
-        { "name": "Negroamaro", "origin": "Italy" },
-        { "name": "Rhône/GSM Blend", "origin": "France" },
-        { "name": "Sangiovese", "origin": "Italy" },
-        { "name": "Valpolicella Blend", "origin": "Italy" },
-        { "name": "Zinfandel", "origin": "USA/Croatia" }
+        {
+          "name": "Barbera",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Piedmont",
+            "country": "Italy"
+          },
+          "description": "Barbera often combines juicy cherry and plum with high acidity and relatively soft tannins. Oak-aged versions can feel fuller and spicier."
+        },
+        {
+          "name": "Cabernet Franc",
+          "kind": "grape",
+          "origin": "Southwestern France",
+          "example": {
+            "region": "Chinon",
+            "country": "France"
+          },
+          "askRegion": true,
+          "description": "Long grown in Bordeaux, Cabernet Franc also makes fragrant reds in the Loire Valley. Look for red berries, leafy herbs, a peppery edge and moderate weight in this Chinon example."
+        },
+        {
+          "name": "Carignan",
+          "kind": "grape",
+          "origin": "Spain and southern France",
+          "example": {
+            "region": "Languedoc",
+            "country": "France"
+          },
+          "askRegion": true,
+          "description": "Called Mazuelo in Spain, Carignan brings acidity, tannin and dark fruit to many southern French blends. Old vines can give especially concentrated reds."
+        },
+        {
+          "name": "Carménère",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Colchagua Valley",
+            "country": "Chile"
+          },
+          "description": "Originally a Bordeaux grape, Carménère found a second home in Chile. Ripe examples combine plum and blackberry with distinctive green pepper or herbal notes."
+        },
+        {
+          "name": "Grenache",
+          "kind": "grape",
+          "origin": "Aragón and Sardinia",
+          "example": {
+            "region": "Campo de Borja",
+            "country": "Spain"
+          },
+          "askRegion": true,
+          "description": "Both Aragón in Spain and Sardinia in Italy claim this grape. Known as Garnacha in Spain, it often tastes of ripe strawberry, raspberry and spice. Warm sites can give much fuller reds."
+        },
+        {
+          "name": "Mencía",
+          "kind": "grape",
+          "origin": "Northwestern Iberia",
+          "example": {
+            "region": "Bierzo",
+            "country": "Spain"
+          },
+          "askRegion": true,
+          "description": "Northwestern Spain is known for fresh, fragrant examples with red berries, plum and floral notes. In Portugal’s Dão region, the grape goes by Jaen."
+        },
+        {
+          "name": "Merlot",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Saint-Émilion",
+            "country": "France"
+          },
+          "description": "Merlot often gives Bordeaux blends supple tannins and ripe plum or black cherry flavors. It also makes full-bodied reds, especially in warm sites."
+        },
+        {
+          "name": "Montepulciano",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Abruzzo",
+            "country": "Italy"
+          },
+          "description": "The Montepulciano grape gives Montepulciano d’Abruzzo its dark cherry and plum flavors. Vino Nobile di Montepulciano takes its name from a Tuscan town and is based on Sangiovese."
+        },
+        {
+          "name": "Negroamaro",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Salento",
+            "country": "Italy"
+          },
+          "description": "This southern Italian grape makes reds with dark berries, dried herbs and a savory finish. In Puglia, growers also use it for rosato."
+        },
+        {
+          "name": "Rhône/GSM Blend",
+          "kind": "blend",
+          "origin": "France",
+          "example": {
+            "region": "Southern Rhône",
+            "country": "France"
+          },
+          "description": "GSM stands for Grenache, Syrah and Mourvèdre. Grenache often supplies red fruit, Syrah adds pepper and Mourvèdre contributes structure. Other Rhône blends can use different grapes."
+        },
+        {
+          "name": "Sangiovese",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Chianti Classico",
+            "country": "Italy"
+          },
+          "description": "Sour cherry, dried herbs, bright acidity and firm tannins are common in Tuscan Sangiovese. Brunello di Montalcino shows a more powerful side of the grape."
+        }
       ]
     },
     {
       "id": "full-red",
       "name": "Full-Bodied Red Wine",
       "color": "#722F37",
-      "description": "Have high tannin, opaque ruby color from high anthocyanin content, and rich fruit flavors. These bold wines can be enjoyed on their own or with equally bold-flavored foods.",
+      "description": "These reds feel rich and substantial on the palate, often with concentrated fruit and warming alcohol. They can have firm tannins even when the color is quite pale.",
       "wines": [
-        { "name": "Aglianico", "origin": "Italy" },
-        { "name": "Bordeaux Blend", "origin": "France" },
-        { "name": "Cabernet Sauvignon", "origin": "France" },
-        { "name": "Malbec", "origin": "Argentina" },
-        { "name": "Mourvèdre", "origin": "France/Spain" },
-        { "name": "Nebbiolo", "origin": "Italy" },
-        { "name": "Nero d'Avola", "origin": "Italy" },
-        { "name": "Petit Verdot", "origin": "France" },
-        { "name": "Petite Sirah", "origin": "France/USA" },
-        { "name": "Pinotage", "origin": "South Africa" },
-        { "name": "Syrah", "origin": "France" },
-        { "name": "Tempranillo", "origin": "Spain" },
-        { "name": "Touriga Nacional", "origin": "Portugal" }
+        {
+          "name": "Aglianico",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Taurasi",
+            "country": "Italy"
+          },
+          "description": "This southern Italian grape can make deep, long-lived reds with firm tannins, pronounced acidity and dark cherry flavors. Leather and savory spice often emerge with age."
+        },
+        {
+          "name": "Bordeaux Blend",
+          "kind": "blend",
+          "origin": "France",
+          "example": {
+            "region": "Médoc",
+            "country": "France"
+          },
+          "description": "This example is a red blend. Cabernet Sauvignon often leads in the Médoc, with Merlot and sometimes Cabernet Franc or Petit Verdot. Bordeaux also makes white blends."
+        },
+        {
+          "name": "Cabernet Sauvignon",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Pauillac",
+            "country": "France"
+          },
+          "description": "A natural cross of Cabernet Franc and Sauvignon Blanc, this grape often gives structured reds with blackcurrant flavors and firm tannins. Oak aging can add cedar and spice."
+        },
+        {
+          "name": "Malbec",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Mendoza",
+            "country": "Argentina"
+          },
+          "description": "Known as Côt in France, Malbec has deep roots in Cahors. In Argentina’s Mendoza region it often produces deeply colored reds with plum, blackberry and violet notes."
+        },
+        {
+          "name": "Mourvèdre",
+          "kind": "grape",
+          "origin": "Spain",
+          "example": {
+            "region": "Jumilla",
+            "country": "Spain"
+          },
+          "description": "Known as Monastrell in Spain and Mourvèdre in France, this late-ripening grape thrives in warmth. Expect dark fruit, savory spice and firm tannins."
+        },
+        {
+          "name": "Nebbiolo",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Barolo",
+            "country": "Italy"
+          },
+          "description": "Piedmont’s Nebbiolo can be pale in color yet powerful in the mouth, with high acidity and firm tannins. Rose, cherry and earthy aromas are typical of mature examples."
+        },
+        {
+          "name": "Nero d'Avola",
+          "kind": "grape",
+          "origin": "Italy",
+          "example": {
+            "region": "Sicily",
+            "country": "Italy"
+          },
+          "description": "Also known as Calabrese, this Sicilian grape often tastes of dark cherry and plum. Styles range from fresh, juicy reds to rich, concentrated wines."
+        },
+        {
+          "name": "Petit Verdot",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Médoc",
+            "country": "France"
+          },
+          "description": "A late-ripening Bordeaux grape, Petit Verdot can add deep color, firm tannins and violet or dark berry aromas to a blend, even in small amounts."
+        },
+        {
+          "name": "Petite Sirah",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "California",
+            "country": "USA"
+          },
+          "description": "Petite Sirah usually refers to Durif, a cross of Syrah and Peloursin. California is known for deeply colored, tannic examples with blackberry and pepper flavors."
+        },
+        {
+          "name": "Pinotage",
+          "kind": "grape",
+          "origin": "South Africa",
+          "example": {
+            "region": "Stellenbosch",
+            "country": "South Africa"
+          },
+          "description": "Abraham Perold crossed Pinot Noir and Cinsaut in South Africa to create Pinotage. Ripe examples often have plum, dark berry and spice notes, though lighter styles exist."
+        },
+        {
+          "name": "Syrah",
+          "kind": "grape",
+          "origin": "France",
+          "example": {
+            "region": "Northern Rhône",
+            "country": "France"
+          },
+          "description": "Syrah from the northern Rhône often shows blackberry, black pepper and savory notes. In Australia, the same grape is known as Shiraz and often gives riper, fuller wines."
+        },
+        {
+          "name": "Tempranillo",
+          "kind": "grape",
+          "origin": "Spain",
+          "example": {
+            "region": "Ribera del Duero",
+            "country": "Spain"
+          },
+          "description": "Also known locally as Tinto Fino, Tempranillo can produce concentrated reds with plum, cherry and firm tannins. Oak aging can add vanilla and tobacco notes."
+        },
+        {
+          "name": "Touriga Nacional",
+          "kind": "grape",
+          "origin": "Portugal",
+          "example": {
+            "region": "Douro Valley",
+            "country": "Portugal"
+          },
+          "description": "Violet aromas, dark fruit and firm tannins make this grape distinctive. It contributes to both dry Portuguese reds and fortified Port."
+        },
+        {
+          "name": "Zinfandel",
+          "kind": "grape",
+          "origin": "Croatia",
+          "example": {
+            "region": "California",
+            "country": "USA"
+          },
+          "description": "This grape is also known as Tribidrag in Croatia and Primitivo in Italy. Ripe red California Zinfandel often has a full body, blackberry fruit and peppery spice."
+        }
       ]
     },
     {
       "id": "dessert",
-      "name": "Dessert Wine",
+      "name": "Sweet or Fortified Wine",
       "color": "#DAA520",
-      "description": "Range in style from off-dry to very sweet. The sweetest with highest acidity can be cellared for many years to develop subtle nutty flavors. Some are fortified with brandy for high alcohol.",
+      "description": "These wines have prominent sweetness, added grape spirit, or both. Some fortified wines are dry. Late harvesting, drying grapes or noble rot can concentrate the sugars in sweet wines.",
       "wines": [
-        { "name": "Madeira", "origin": "Portugal" },
-        { "name": "Marsala", "origin": "Italy" },
-        { "name": "Port", "origin": "Portugal" },
-        { "name": "Sauternes", "origin": "France" },
-        { "name": "Sherry", "origin": "Spain" },
-        { "name": "Vin Santo", "origin": "Italy" }
+        {
+          "name": "Madeira",
+          "kind": "wine",
+          "origin": "Portugal",
+          "example": {
+            "region": "Madeira",
+            "country": "Portugal"
+          },
+          "description": "This fortified island wine ages with heat and exposure to oxygen. Bright acidity balances nutty or caramel notes in styles ranging from dry to rich and sweet."
+        },
+        {
+          "name": "Marsala",
+          "kind": "wine",
+          "origin": "Italy",
+          "example": {
+            "region": "Western Sicily",
+            "country": "Italy"
+          },
+          "description": "Marsala is a fortified Sicilian wine made in dry, semi-dry and sweet styles. Aging in wood can bring out almond, dried fruit and caramel flavors."
+        },
+        {
+          "name": "Port",
+          "kind": "wine",
+          "origin": "Portugal",
+          "example": {
+            "region": "Douro Valley",
+            "country": "Portugal"
+          },
+          "description": "Producers add grape spirit during fermentation to retain natural sweetness. Ruby styles emphasize dark fruit, while long wood aging can give tawny Port a nutty character."
+        },
+        {
+          "name": "Sauternes",
+          "kind": "wine",
+          "origin": "France",
+          "example": {
+            "region": "Bordeaux",
+            "country": "France"
+          },
+          "description": "Noble rot concentrates the juice of grapes such as Sémillon and Sauvignon Blanc. The result is a sweet white with apricot, honey and citrus flavors, made without fortification."
+        },
+        {
+          "name": "Sherry",
+          "kind": "wine",
+          "origin": "Spain",
+          "example": {
+            "region": "Jerez",
+            "country": "Spain"
+          },
+          "description": "Sherry is traditionally fortified and spans bone-dry Fino to intensely sweet Pedro Ximénez. A layer of yeast called flor protects Fino from oxygen as it ages."
+        },
+        {
+          "name": "Vin Santo",
+          "kind": "wine",
+          "origin": "Italy",
+          "example": {
+            "region": "Tuscany",
+            "country": "Italy"
+          },
+          "description": "For this Tuscan specialty, producers dry harvested grapes before pressing them and age the wine in small barrels. The sweet style featured here often tastes of nuts and dried fruit. Dry versions also exist."
+        }
       ]
     }
   ]

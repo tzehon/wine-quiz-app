@@ -114,7 +114,7 @@ describe('App quiz navigation', () => {
 
     await user.click(screen.getByRole('button', { name: /review 1 wine style/i }))
 
-    expect(screen.getByRole('heading', { name: 'What style is this wine?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Which style fits this example?' })).toBeInTheDocument()
     expect(screen.getByText('Cava')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Sparkling Wine/ }))
 
@@ -151,7 +151,7 @@ describe('App quiz navigation', () => {
     expect(screen.getByText('Cava')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Retry Mistakes' }))
 
-    expect(screen.getByRole('heading', { name: 'What style is this wine?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Which style fits this example?' })).toBeInTheDocument()
     expect(screen.getByText('Cava')).toBeInTheDocument()
     expect(screen.getByText('1 / 1')).toBeInTheDocument()
 

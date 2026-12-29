@@ -6,7 +6,7 @@ export function OddOneOut({ question, onAnswer, showFeedback, lastAnswer }) {
     onAnswer(option.name, option.isOdd, {
       wineName: option.name,
       categoryId: option.styleId,
-      explanation: `${option.isOdd ? 'Correct! ' : ''}${question.oddWine} is the odd one out. It belongs to the ${question.oddStyle.name} category. The other three belong to ${question.mainStyle.name}.`
+      explanation: `${option.isOdd ? 'Correct! ' : ''}${question.oddWine} is the odd one out. The guide lists it under ${question.oddStyle.name} and the others under ${question.mainStyle.name}.`
     });
   };
 
@@ -14,7 +14,7 @@ export function OddOneOut({ question, onAnswer, showFeedback, lastAnswer }) {
     <div className="quiz-mode odd-one-out">
       <div className="question-prompt">
         <h2>Which wine doesn't belong?</h2>
-        <p>Three wines share a style. Find the exception.</p>
+        <p>Three wines share a category in this guide. Find the exception.</p>
       </div>
       {!showFeedback && <Hint>{question.hint}</Hint>}
       <div className="wine-cards">

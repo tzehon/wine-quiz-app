@@ -1,14 +1,28 @@
 import { useState, useEffect, useCallback } from 'react';
+import { originCountries } from '../quiz/wineFacts';
 
 const CACHE_KEY = 'wineDataCache';
 const PRONUNCIATION_CACHE_KEY = 'pronunciationCache';
+
+function hasText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function validWine(wine) {
+  if (!hasText(wine?.name) || !hasText(wine.origin)) return false;
+  // Earlier cached entries only contained a name and an origin.
+  if (wine.kind === undefined && !wine.example && !wine.askRegion && !wine.description) return true;
+  return ['grape', 'wine', 'blend', 'style'].includes(wine.kind) &&
+    hasText(wine.description) && hasText(wine.example?.region) && hasText(wine.example?.country) &&
+    (wine.askRegion === undefined || typeof wine.askRegion === 'boolean');
+}
 
 function validCatalog(catalog) {
   return Array.isArray(catalog?.styles) && catalog.styles.length > 0 &&
     catalog.styles.every(style =>
       typeof style?.id === 'string' && typeof style.name === 'string' &&
       typeof style.description === 'string' && Array.isArray(style.wines) &&
-      style.wines.every(wine => typeof wine?.name === 'string' && typeof wine.origin === 'string')
+      style.wines.every(validWine)
     );
 }
 
@@ -113,14 +127,8 @@ export function useWineData() {
   // Get all unique origins
   const getAllOrigins = useCallback(() => {
     if (!wineData) return [];
-    const origins = new Set();
-    wineData.styles.forEach(style => {
-      style.wines.forEach(wine => {
-        // Handle multi-origin wines like "France/Italy"
-        wine.origin.split('/').forEach(o => origins.add(o.trim()));
-      });
-    });
-    return Array.from(origins).sort();
+    const countries = wineData.styles.flatMap(style => style.wines.flatMap(originCountries));
+    return [...new Set(countries)].sort();
   }, [wineData]);
 
   return {

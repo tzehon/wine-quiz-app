@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { styleStatement } from '../quiz/wineFacts';
 
 const TIMER_DURATION = 10; // seconds
 
@@ -29,7 +30,7 @@ export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, paused }
       wineName: question.wine.name,
       categoryId: question.wine.styleId,
       explanation: `Time's up! The answer was ${question.isTrue ? 'Yes' : 'No'}.`,
-      note: `${question.wine.name} belongs to the ${question.correctStyle.name} category.`
+      note: styleStatement(question.wine, question.correctStyle)
     });
   }, [onTimeUp, paused, question, showFeedback, timeLeft]);
 
@@ -44,8 +45,8 @@ export function QuickFire({ question, onAnswer, showFeedback, onTimeUp, paused }
     onAnswer(userAnswer, isCorrect, {
       wineName: question.wine.name,
       categoryId: question.wine.styleId,
-      explanation: `${question.wine.name} belongs to the ${question.correctStyle.name} category.`,
-      note: question.correctStyle.description
+      explanation: styleStatement(question.wine, question.correctStyle),
+      note: question.wine.description || question.correctStyle.description
     });
   };
 

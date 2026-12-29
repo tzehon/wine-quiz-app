@@ -2,6 +2,7 @@ import {
   getQuizConfigurationErrors,
   QUIZ_MODES_BY_ID
 } from './quizModes.js';
+import { originCountries, styleStatement } from './wineFacts.js';
 
 const OPTION_COUNTS = Object.freeze({
   easy: 3,
@@ -73,16 +74,6 @@ function randomItems(items, count, rng) {
   return shuffle(items, rng).slice(0, Math.min(Math.max(count, 0), items.length));
 }
 
-function parseOrigins(origin) {
-  if (typeof origin !== 'string') return [];
-  return [...new Set(
-    origin
-      .split('/')
-      .map(value => value.trim())
-      .filter(Boolean)
-  )];
-}
-
 function enrichWine(wine, style) {
   return {
     ...wine,
@@ -134,7 +125,7 @@ function generateCategoryMatchQuestion(context) {
     wine,
     options,
     correctAnswer: correctStyle.id,
-    hint: `Origin · ${wine.origin}`
+    hint: wine.description || `Origin · ${wine.origin}`
   };
 }
 
@@ -188,14 +179,13 @@ function generateQuickFireQuestion(context) {
     ? correctStyle
     : randomItem(catalogStyles.filter(style => style.id !== wine.styleId), rng);
 
-  const styleLabel = statementStyle.name.toLowerCase().replace(' wine', '');
   return {
     mode: 'quick-fire',
-    statement: `${wine.name} is ${/^[aeiou]/i.test(styleLabel) ? 'an' : 'a'} ${styleLabel} wine.`,
+    statement: styleStatement(wine, statementStyle),
     isTrue,
     wine,
     correctStyle,
-    hint: `Think about wines from ${wine.origin}.`
+    hint: wine.description || `Origin · ${wine.origin}`
   };
 }
 
@@ -277,11 +267,11 @@ function generateOddOneOutQuestion(context) {
 function generateOriginMatchQuestion(context) {
   const { selectedWines, catalogOrigins, optionCount, rng } = context;
   const eligibleWines = selectedWines.filter(wine => {
-    const correctOrigins = parseOrigins(wine.origin);
+    const correctOrigins = originCountries(wine);
     return correctOrigins.length > 0 && catalogOrigins.some(origin => !correctOrigins.includes(origin));
   });
   const wine = drawTarget(eligibleWines, context);
-  const correctOrigins = parseOrigins(wine.origin);
+  const correctOrigins = originCountries(wine);
   const incorrectOrigins = catalogOrigins.filter(origin => !correctOrigins.includes(origin));
   const incorrectCount = Math.min(
     incorrectOrigins.length,
@@ -349,7 +339,7 @@ export function generateQuizQuestions({
   const selectedStyles = catalogStyles.filter(style => selectedCategorySet.has(style.id));
   const catalogWines = flattenWines(catalogStyles);
   const selectedWines = flattenWines(selectedStyles);
-  const catalogOrigins = [...new Set(catalogWines.flatMap(wine => parseOrigins(wine.origin)))];
+  const catalogOrigins = [...new Set(catalogWines.flatMap(originCountries))];
   const optionCount = getOptionCount(difficulty);
   const modeSequence = shuffle(selectedModes, rng);
   const context = {

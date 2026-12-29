@@ -66,7 +66,7 @@ button {
 }
 button:disabled { cursor: default; }
 button:not(.answer):disabled { opacity: .55; }
-:where(button, input, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:where(button, input, a, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 svg.lucide { flex: none; width: 20px; height: 20px; stroke-width: 1.85; }
 h1, h2, .mode-name, .nav-brand, .stat-value {
   font-family: var(--serif);
@@ -689,6 +689,22 @@ dialog p { color: var(--muted); }
 .wine-item .lucide { color: var(--accent); width: 17px; }
 .wine-item .known { color: var(--green); }
 .wine-origin { text-align: right; }
+.wine-origin small { display: block; font-weight: 600; color: var(--accent); }
+.wine-detail-card { max-height: calc(100dvh - 24px); }
+.wine-details:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (min-height: 480px) {
+  .wine-detail-card > div {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    max-height: calc(100dvh - 26px);
+  }
+  .wine-details {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+}
 .wine-detail-card h2 { font-size: clamp(1.7rem, 6vw, 2.1rem); margin: 16px 0 6px; }
 .pronunciation { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .pronunciation > span:first-child { max-width: calc(100% - 56px); overflow-wrap: anywhere; }
@@ -697,8 +713,13 @@ dialog p { color: var(--muted); }
 .wine-facts > div { display: flex; justify-content: space-between; gap: 10px; }
 .wine-facts > div + div { margin-top: 8px; }
 .wine-facts dt, .progress-info { color: var(--muted); }
-.wine-facts dd { margin: 0; font-weight: 550; text-align: right; }
+.wine-facts dt { flex: none; }
+.wine-facts dd { margin: 0; font-weight: 550; text-align: right; text-wrap: balance; }
 .wine-facts .category-dot { margin-right: 8px; }
+.wine-description { color: var(--ink); text-wrap: pretty; }
+.style-details { margin-top: 8px; font-size: .9rem; }
+.style-details summary { width: fit-content; cursor: pointer; padding-block: 9px; color: var(--accent); font-weight: 600; }
+.style-details p { text-wrap: pretty; }
 .progress-info { font-size: .875rem; margin: 18px 0; }
 .study-actions { display: flex; gap: 10px; }
 .study-btn { flex: 1; padding-inline: 6px; font-size: .875rem; }
@@ -800,6 +821,11 @@ dialog p { color: var(--muted); }
   .filter-btn { font-size: .8rem; gap: 5px; padding-inline: 8px; flex: 1 0 auto; }
   .matches-header { font-size: .82rem; }
   dialog > div { padding: 18px; }
+  .wine-detail-card .study-navigation { margin-top: 6px; }
+  .wine-detail-card .study-actions { margin-top: 8px; }
+  .wine-detail-card .progress-info { margin: 10px 0; }
+  .wine-facts { font-size: .9rem; }
+  .wine-description { font-size: .95rem; }
   .study-btn { font-size: .82rem; gap: 4px; }
   .study-btn .lucide { width: 16px; }
   .study-actions { gap: 6px; }

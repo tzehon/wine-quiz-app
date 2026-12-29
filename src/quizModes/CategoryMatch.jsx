@@ -1,6 +1,7 @@
 import { SpeakButton } from '../components/SpeakButton';
 import { Hint } from './Hint';
 import { StyleOptions } from './StyleOptions';
+import { exampleLocation, styleStatement } from '../quiz/wineFacts';
 
 export function CategoryMatch({ question, onAnswer, showFeedback, lastAnswer }) {
   const { wine, options } = question;
@@ -11,19 +12,20 @@ export function CategoryMatch({ question, onAnswer, showFeedback, lastAnswer }) 
       wineName: wine.name,
       categoryId: wine.styleId,
       selectedCategory: option.id,
-      explanation: `${wine.name} belongs to the ${style.name} category.`,
-      note: style.description
+      explanation: styleStatement(wine, style),
+      note: wine.description || style.description
     });
   };
 
   return (
     <div className="quiz-mode category-match">
       <div className="question-prompt">
-        <h2>What style is this wine?</h2>
+        <h2>Which style fits this example?</h2>
         <div className="wine-name">
           {wine.name}
           <SpeakButton text={wine.name} />
         </div>
+        {wine.example && <p>{exampleLocation(wine)}</p>}
       </div>
       {!showFeedback && <Hint>{question.hint}</Hint>}
       <StyleOptions options={options} onSelect={handleSelect}

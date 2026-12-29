@@ -55,6 +55,27 @@ describe('Wine library', () => {
     expect(JSON.parse(localStorage.getItem('wineDataCache'))).toEqual(wineData)
   })
 
+  it('keeps the legacy library if a regional question has no country, then updates on retry', async () => {
+    const legacy = {
+      styles: wineData.styles.map(style => ({
+        ...style,
+        wines: style.wines.map(({ name, origin }) => ({ name, origin })),
+      })),
+    }
+    localStorage.setItem('wineDataCache', JSON.stringify(legacy))
+    const broken = structuredClone(wineData)
+    broken.styles.find(style => style.id === 'rose').wines[0].example.country = ''
+    mockData(broken)
+    const { result } = renderHook(useWineData)
+    await waitFor(() => expect(result.current.error).toBeTruthy())
+    expect(result.current.wineData).toEqual(legacy)
+    expect(JSON.parse(localStorage.getItem('wineDataCache'))).toEqual(legacy)
+    mockData()
+    await act(() => result.current.refresh())
+    expect(result.current.wineData).toEqual(wineData)
+    expect(result.current.getAllOrigins()).not.toContain('Worldwide')
+  })
+
   it('allows retry after a failed first visit and still works with a full cache', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
     const { result } = renderHook(useWineData)

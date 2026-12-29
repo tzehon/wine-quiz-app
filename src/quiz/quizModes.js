@@ -1,3 +1,5 @@
+import { originCountries } from './wineFacts.js';
+
 const modeDefinitions = [
   {
     id: 'category-match',
@@ -27,7 +29,7 @@ const modeDefinitions = [
   {
     id: 'origin-match',
     name: 'Origin Match',
-    description: 'Pair wines with countries'
+    description: 'Match grapes, wines and regions to countries'
   }
 ];
 
@@ -47,15 +49,6 @@ export const MAX_QUIZ_QUESTION_COUNT = 100;
 export const QUIZ_MODES_BY_ID = Object.freeze(
   Object.fromEntries(QUIZ_MODES.map(mode => [mode.id, mode]))
 );
-
-function parseOrigins(origin) {
-  if (typeof origin !== 'string') return [];
-
-  return origin
-    .split('/')
-    .map(value => value.trim())
-    .filter(Boolean);
-}
 
 function hasDuplicates(values) {
   return new Set(values).size !== values.length;
@@ -186,10 +179,10 @@ export function getQuizConfigurationErrors({
   }
 
   if (selectedModeSet.has('origin-match')) {
-    const catalogOrigins = new Set(catalogWines.flatMap(wine => parseOrigins(wine.origin)));
+    const catalogOrigins = new Set(catalogWines.flatMap(originCountries));
     const selectedWines = selectedStyles.flatMap(style => Array.isArray(style.wines) ? style.wines : []);
     const hasEligibleWine = selectedWines.some(wine => {
-      const correctOrigins = parseOrigins(wine.origin);
+      const correctOrigins = originCountries(wine);
       return correctOrigins.length > 0 && [...catalogOrigins].some(origin => !correctOrigins.includes(origin));
     });
 
